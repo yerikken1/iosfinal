@@ -1,0 +1,230 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pocket/data/models/default_categories.dart';
+import 'package:pocket/data/storage/local_store.dart';
+import 'package:pocket/providers/finance_provider.dart';
+
+import '../support/fixtures.dart';
+
+void main() {
+  late LocalStore store;
+  late FinanceProvider finance;
+
+  setUp(() async {
+    store = await createStore();
+    finance = FinanceProvider(store);
+  });
+
+  test('starts with no cards and the six default categories', () {
+    expect(finance.cards, isEmpty);
+    expect(finance.expenses, isEmpty);
+    expect(finance.categories.length, 6);
+  });
+
+  test('every card and expense gets its own unique id', () {
+    final example = SpecExample(finance);
+
+    final ids = {
+      example.kaspi.id,
+      example.halyk.id,
+      example.freedom.id,
+      ...finance.expenses.map((e) => e.id),
+    };
+    expect(ids.length, 3 + finance.expenses.length);
+  });
+
+  test('every expense is linked to the card it was entered on', () {
+    final example = SpecExample(finance);
+
+    expect(finance.expensesForCard(example.kaspi.id).length, 3);
+    expect(finance.expensesForCard(example.halyk.id).length, 3);
+    expect(finance.expensesForCard(example.freedom.id).length, 2);
+  });
+
+  test('changes notify listeners', () {
+    var notifications = 0;
+    finance.addListener(() => notifications++);
+
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: '',
+      colorValue: 0xFF000000,
+      currency: 'KZT',
+    );
+    final expense = finance.addExpense(
+      cardId: card.id,
+      categoryId: DefaultCategories.food,
+      amount: 100,
+      description: 'Lunch',
+      date: DateTime(2026, 10),
+      notes: '',
+    );
+    finance.updateExpense(expense.copyWith(amount: 200));
+    finance.deleteExpense(expense.id);
+
+    expect(notifications, 4);
+  });
+
+  group('editing an expense', () {
+    test('can change the card, category and amount', () {
+      final example = SpecExample(finance);
+      final expense = finance.expensesForCard(example.kaspi.id).first;
+
+      finance.updateExpense(
+        expense.copyWith(
+          cardId: example.halyk.id,
+          categoryId: DefaultCategories.travel,
+          amount: 999,
+        ),
+      );
+
+      expect(finance.expensesForCard(example.kaspi.id).length, 2);
+      final moved = finance
+          .expensesForCard(example.halyk.id)
+          .firstWhere((e) => e.id == expense.id);
+      expect(moved.categoryId, DefaultCategories.travel);
+      expect(moved.amount, 999);
+    });
+
+    test('deleting removes only that expense', () {
+      final example = SpecExample(finance);
+      final expense = finance.expensesForCard(example.kaspi.id).first;
+
+      finance.deleteExpense(expense.id);
+
+      expect(finance.expenses.length, 7);
+      expect(finance.expenses.any((e) => e.id == expense.id), isFalse);
+    });
+  });
+
+  group('deleting a card', () {
+    test('removes its expenses and leaves other cards untouched', () {
+      final example = SpecExample(finance);
+
+      finance.deleteCard(example.kaspi.id);
+
+      expect(finance.cardById(example.kaspi.id), isNull);
+      expect(finance.cards.length, 2);
+      expect(finance.expenses.length, 5);
+      expect(
+        finance.expenses.every((e) => e.cardId != example.kaspi.id),
+        isTrue,
+      );
+    });
+
+    test('can move its expenses to another card instead', () {
+      final example = SpecExample(finance);
+
+      finance.deleteCard(example.kaspi.id, moveToCardId: example.halyk.id);
+
+      expect(finance.expenses.length, 8);
+      expect(finance.expensesForCard(example.halyk.id).length, 6);
+    });
+  });
+
+  group('categories', () {
+    test('a new category is available to every card', () {
+      final category = finance.addCategory(
+        name: 'Денсаулық',
+        colorValue: 0xFF123456,
+        iconKey: 'health',
+      );
+
+      expect(finance.categoryById(category.id)?.name, 'Денсаулық');
+      expect(finance.categories.length, 7);
+    });
+
+    test('a category in use cannot be deleted, an unused one can', () {
+      final example = SpecExample(finance);
+      final unused = finance.addCategory(
+        name: 'Тест',
+        colorValue: 0xFF123456,
+        iconKey: 'gift',
+      );
+
+      expect(finance.deleteCategory(DefaultCategories.food), isFalse);
+      expect(finance.categoryById(DefaultCategories.food), isNotNull);
+      expect(finance.deleteCategory(unused.id), isTrue);
+      expect(finance.categoryById(unused.id), isNull);
+      expect(example.finance.expenses, isNotEmpty);
+    });
+  });
+
+  test('totalsByCurrency keeps currencies apart', () {
+    final kzt = finance.addCard(
+      cardName: 'A',
+      bankName: '',
+      colorValue: 0,
+      currency: 'KZT',
+    );
+    final usd = finance.addCard(
+      cardName: 'B',
+      bankName: '',
+      colorValue: 0,
+      currency: 'USD',
+    );
+    for (final (card, amount) in [(kzt, 5000.0), (usd, 40.0), (kzt, 1000.0)]) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: DefaultCategories.food,
+        amount: amount,
+        description: 'x',
+        date: DateTime(2026, 10),
+        notes: '',
+      );
+    }
+
+    expect(finance.totalsByCurrency(finance.expenses), {
+      'KZT': 6000,
+      'USD': 40,
+    });
+  });
+
+  group('persistence', () {
+    test('cards, expenses and categories survive a restart', () async {
+      final example = SpecExample(finance);
+      final custom = finance.addCategory(
+        name: 'Денсаулық',
+        colorValue: 0xFF123456,
+        iconKey: 'health',
+      );
+      finance.updateCard(example.halyk.copyWith(cardName: 'Halyk Bank'));
+
+      final restored = FinanceProvider(await reopenStore());
+
+      expect(restored.cards.map((c) => c.cardName), [
+        'Kaspi Gold',
+        'Halyk Bank',
+        'Freedom',
+      ]);
+      expect(restored.cards.first.bankName, 'Kaspi');
+      expect(restored.cards.first.currency, 'KZT');
+      expect(restored.expenses.length, 8);
+      expect(restored.categoryById(custom.id)?.iconKey, 'health');
+      expect(
+        restored.expensesForCard(example.freedom.id).map((e) => e.amount),
+        unorderedEquals([40000, 4000]),
+      );
+    });
+
+    test('default categories are only created on the first launch', () async {
+      finance.deleteCategory(DefaultCategories.travel);
+
+      final restored = FinanceProvider(await reopenStore());
+
+      expect(restored.categories.length, 5);
+      expect(restored.categoryById(DefaultCategories.travel), isNull);
+    });
+
+    test('unreadable saved data falls back to empty lists', () async {
+      final broken = await createStore({
+        'cards': 'not json',
+        'expenses': '{"oops": 1}',
+      });
+
+      final restored = FinanceProvider(broken);
+
+      expect(restored.cards, isEmpty);
+      expect(restored.expenses, isEmpty);
+    });
+  });
+}
