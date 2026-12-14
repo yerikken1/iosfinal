@@ -1,0 +1,100 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/bank_card.dart';
+import '../models/expense.dart';
+import '../models/expense_category.dart';
+
+/// Reads and writes everything the app keeps on the device, as JSON strings.
+///
+/// Only entered data and the user's chosen filters are stored; chart totals
+/// are always recalculated from the expenses.
+class LocalStore {
+  const LocalStore(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  static const String _cardsKey = 'cards';
+  static const String _categoriesKey = 'categories';
+  static const String _expensesKey = 'expenses';
+  static const String _themeKey = 'theme_mode';
+  static const String _cardFilterKey = 'stats_card_filter';
+  static const String _hiddenCategoriesKey = 'stats_hidden_categories';
+  static const String _currencyKey = 'stats_currency';
+
+  List<BankCard> loadCards() =>
+      _readList(_cardsKey, BankCard.fromJson) ?? const [];
+
+  /// Null when categories were never saved, i.e. on the first launch.
+  List<ExpenseCategory>? loadCategories() =>
+      _readList(_categoriesKey, ExpenseCategory.fromJson);
+
+  List<Expense> loadExpenses() =>
+      _readList(_expensesKey, Expense.fromJson) ?? const [];
+
+  Future<void> saveCards(List<BankCard> cards) =>
+      _writeList(_cardsKey, cards.map((c) => c.toJson()));
+
+  Future<void> saveCategories(List<ExpenseCategory> categories) =>
+      _writeList(_categoriesKey, categories.map((c) => c.toJson()));
+
+  Future<void> saveExpenses(List<Expense> expenses) =>
+      _writeList(_expensesKey, expenses.map((e) => e.toJson()));
+
+  ThemeMode loadThemeMode() {
+    final name = _prefs.getString(_themeKey);
+    return ThemeMode.values.firstWhere(
+      (mode) => mode.name == name,
+      orElse: () => ThemeMode.system,
+    );
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) =>
+      _prefs.setString(_themeKey, mode.name);
+
+  /// The card the statistics are filtered by; null means all cards.
+  String? loadCardFilter() => _prefs.getString(_cardFilterKey);
+
+  Future<void> saveCardFilter(String? cardId) =>
+      _writeString(_cardFilterKey, cardId);
+
+  /// Categories the user switched off in the chart.
+  ///
+  /// Hidden ids are stored rather than selected ones, so a category created
+  /// later is shown by default.
+  Set<String> loadHiddenCategoryIds() =>
+      (_prefs.getStringList(_hiddenCategoriesKey) ?? const []).toSet();
+
+  Future<void> saveHiddenCategoryIds(Set<String> ids) =>
+      _prefs.setStringList(_hiddenCategoriesKey, ids.toList());
+
+  String? loadStatsCurrency() => _prefs.getString(_currencyKey);
+
+  Future<void> saveStatsCurrency(String currency) =>
+      _prefs.setString(_currencyKey, currency);
+
+  List<T>? _readList<T>(String key, T Function(Map<String, dynamic>) fromJson) {
+    final raw = _prefs.getString(key);
+    if (raw == null) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return [
+        for (final item in decoded) fromJson(item as Map<String, dynamic>),
+      ];
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _writeList(String key, Iterable<Map<String, dynamic>> items) {
+    return _prefs.setString(key, jsonEncode(items.toList()));
+  }
+
+  Future<void> _writeString(String key, String? value) {
+    return value == null ? _prefs.remove(key) : _prefs.setString(key, value);
+  }
+}
