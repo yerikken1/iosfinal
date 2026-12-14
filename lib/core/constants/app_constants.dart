@@ -18,6 +18,9 @@ abstract final class AppConstants {
   static const double cardElevation = 1;
 
   static const double tileIconSize = 44;
+
+  /// An expense amount shrinks to fit this width instead of squeezing the title.
+  static const double tileAmountMaxWidth = 150;
   static const double swatchSize = 40;
   static const double emptyStateIconSize = 56;
 

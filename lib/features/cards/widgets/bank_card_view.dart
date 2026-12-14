@@ -75,7 +75,11 @@ class BankCardView extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(caption, style: AppTextStyles.onCardCaption),
-                Text(amount, style: AppTextStyles.onCardAmount),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(amount, style: AppTextStyles.onCardAmount),
+                ),
               ],
             ),
           ),

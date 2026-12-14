@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -111,18 +112,27 @@ class _CategoryRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatMoney(share.amount, currency: currency),
-                  style: AppTextStyles.amount.copyWith(color: textColor),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppConstants.tileAmountMaxWidth,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatMoney(share.amount, currency: currency),
+                      style: AppTextStyles.amount.copyWith(color: textColor),
+                    ),
+                    Text(
+                      share.isSelected ? formatPercent(share.percent) : '—',
+                      style: AppTextStyles.caption.copyWith(color: muted),
+                    ),
+                  ],
                 ),
-                Text(
-                  share.isSelected ? formatPercent(share.percent) : '—',
-                  style: AppTextStyles.caption.copyWith(color: muted),
-                ),
-              ],
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
           ],

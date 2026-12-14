@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -77,9 +78,17 @@ class _BreakdownRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    formatMoney(share.amount, currency: currency),
-                    style: AppTextStyles.amount,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppConstants.tileAmountMaxWidth,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        formatMoney(share.amount, currency: currency),
+                        style: AppTextStyles.amount,
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -80,12 +80,20 @@ class ExpenseTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                formatMoney(
-                  expense.amount,
-                  currency: card?.currency ?? AppConstants.defaultCurrency,
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppConstants.tileAmountMaxWidth,
                 ),
-                style: AppTextStyles.amount,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    formatMoney(
+                      expense.amount,
+                      currency: card?.currency ?? AppConstants.defaultCurrency,
+                    ),
+                    style: AppTextStyles.amount,
+                  ),
+                ),
               ),
               PopupMenuButton<_ExpenseAction>(
                 onSelected: (action) => switch (action) {

@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocket/core/constants/app_constants.dart';
 import 'package:pocket/core/constants/app_strings.dart';
+import 'package:pocket/data/models/default_categories.dart';
 import 'package:pocket/features/cards/card_detail_screen.dart';
 import 'package:pocket/features/cards/widgets/monthly_bar_chart.dart';
 import 'package:pocket/providers/finance_provider.dart';
@@ -48,4 +50,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the largest allowed amount fits on a phone in every view', (
+    tester,
+  ) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: 'Kaspi',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    for (final category in [DefaultCategories.food, DefaultCategories.travel]) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: category,
+        amount: AppConstants.maxAmount,
+        description: 'Максимум',
+        date: DateTime.now(),
+        notes: '',
+      );
+    }
+    await pumpApp(tester, store);
+
+    for (final tab in [
+      AppStrings.tabCards,
+      AppStrings.tabExpenses,
+      AppStrings.tabStatistics,
+    ]) {
+      await openTab(tester, tab);
+      expect(tester.takeException(), isNull, reason: tab);
+    }
+
+    await openTab(tester, AppStrings.tabCards);
+    await tester.tap(find.text('Kaspi Gold').first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'card detail');
+  });
 }
