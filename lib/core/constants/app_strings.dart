@@ -36,6 +36,11 @@ abstract final class AppStrings {
   static const String deleteCardWithExpenses = 'Картамен бірге шығыстарын жою';
   static const String moveExpenses = 'Шығыстарды басқа картаға көшіру';
   static const String moveTo = 'Көшірілетін карта';
+  static const String invalidRate = 'Дұрыс бағамды енгізіңіз';
+  static const String conversionOutOfRange =
+      'Бұл бағамда сома нөлге тең немесе тым үлкен болады';
+  static String rateLabel(String from, String to) => 'Бағам: 1 $from = ? $to';
+  static String convertedPreview(String amount) => 'Көшірілетін сома: $amount';
   static const String noExpensesOnCard = 'Бұл картада шығыс жоқ.';
 
   static const String addExpense = 'Шығыс қосу';

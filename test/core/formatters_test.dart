@@ -82,6 +82,37 @@ void main() {
     expect(formatMoney(-5), '-5\u00A0₸');
   });
 
+  test('parseRate accepts plain decimals up to 6 decimals', () {
+    expect(parseRate('0,002'), 0.002);
+    expect(parseRate('470.5'), 470.5);
+    expect(parseRate(' 1 000 '), 1000);
+    expect(parseRate('0.000001'), 0.000001);
+    expect(parseRate('1000000'), 1000000);
+  });
+
+  test('parseRate rejects zero, huge, exponent and over-precise input', () {
+    for (final bad in [
+      '0',
+      '0,0',
+      '',
+      'abc',
+      '1e3',
+      '-2',
+      'NaN',
+      '1000001',
+      '0.0000001',
+    ]) {
+      expect(parseRate(bad), isNull, reason: bad);
+    }
+  });
+
+  test('convertAmount multiplies by the rate and rounds half up to cents', () {
+    expect(convertAmount(1000, 0.002), 2);
+    expect(convertAmount(250.5, 0.002), 0.5);
+    expect(convertAmount(0.01, 0.5), 0.01);
+    expect(convertAmount(100, 470.55), 47055);
+  });
+
   test('sumMoney adds in whole cents', () {
     expect(sumMoney([0.1, 0.2]), 0.3);
     expect(sumMoney([for (var i = 0; i < 10; i++) 0.1]), 1.0);

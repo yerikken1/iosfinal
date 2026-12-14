@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/bank_card.dart';
 import '../data/models/default_categories.dart';
@@ -114,16 +115,52 @@ class FinanceProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Whether moving the expenses of [cardId] at [rate] keeps every converted
+  /// amount above zero and within [AppConstants.maxAmount].
+  bool isConversionValid(String cardId, double rate) {
+    return expensesForCard(cardId).every((expense) {
+      final converted = convertAmount(expense.amount, rate);
+      return converted > 0 && converted <= AppConstants.maxAmount;
+    });
+  }
+
   /// Deletes a card; its expenses are moved to [moveToCardId], or deleted
   /// with it when that is null.
-  void deleteCard(String cardId, {String? moveToCardId}) {
+  ///
+  /// When the target card has another currency the amounts are converted
+  /// with [rate] (units of the target currency per unit of this card's
+  /// currency). Throws [ArgumentError], changing nothing, when the target
+  /// does not exist, when a rate is needed and missing or unusable, or when
+  /// the rate would make an amount zero or too large.
+  void deleteCard(String cardId, {String? moveToCardId, double? rate}) {
+    final source = cardById(cardId);
+    final target = moveToCardId == null ? null : cardById(moveToCardId);
+    if (moveToCardId != null && target == null) {
+      throw ArgumentError.value(moveToCardId, 'moveToCardId', 'unknown card');
+    }
+    final converts =
+        source != null && target != null && source.currency != target.currency;
+    if (converts) {
+      if (rate == null || rate <= 0 || !isConversionValid(cardId, rate)) {
+        throw ArgumentError.value(rate, 'rate', 'needed to change currency');
+      }
+    }
+
     _cards.removeWhere((c) => c.id == cardId);
     if (moveToCardId == null) {
       _expenses.removeWhere((e) => e.cardId == cardId);
     } else {
       _expenses = [
         for (final e in _expenses)
-          e.cardId == cardId ? e.copyWith(cardId: moveToCardId) : e,
+          if (e.cardId != cardId)
+            e
+          else if (converts)
+            e.copyWith(
+              cardId: moveToCardId,
+              amount: convertAmount(e.amount, rate!),
+            )
+          else
+            e.copyWith(cardId: moveToCardId),
       ];
     }
     unawaited(_store.saveExpenses(_expenses));

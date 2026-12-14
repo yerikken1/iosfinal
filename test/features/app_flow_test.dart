@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_strings.dart';
+import 'package:pocket/core/utils/formatters.dart';
 import 'package:pocket/data/models/default_categories.dart';
 import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/features/statistics/widgets/category_selection_list.dart';
@@ -147,5 +148,84 @@ void main() {
     );
     expect(dropdown.onChanged, isNotNull);
     expect(find.text(AppStrings.currencyLockedHint), findsNothing);
+  });
+
+  Future<void> openMoveDialogToUsdCard(WidgetTester tester) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final tenge = finance.addCard(
+      cardName: 'Tenge',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    finance.addCard(
+      cardName: 'Dollar',
+      bankName: '',
+      colorValue: 0xFF1E88E5,
+      currency: 'USD',
+    );
+    finance.addExpense(
+      cardId: tenge.id,
+      categoryId: DefaultCategories.food,
+      amount: 1000,
+      description: 'Lunch',
+      date: DateTime(2026, 10, 5),
+      notes: '',
+    );
+
+    await pumpApp(tester, await reopenStore());
+    await openTab(tester, AppStrings.tabCards);
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.delete));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.moveExpenses));
+    await tester.pumpAndSettle();
+  }
+
+  Finder deleteButton() => find.widgetWithText(FilledButton, AppStrings.delete);
+
+  testWidgets('moving to a card of another currency asks for a rate', (
+    tester,
+  ) async {
+    await openMoveDialogToUsdCard(tester);
+
+    final rateField = find.widgetWithText(
+      TextField,
+      AppStrings.rateLabel('KZT', 'USD'),
+    );
+    expect(rateField, findsOneWidget);
+    expect(tester.widget<FilledButton>(deleteButton()).onPressed, isNull);
+
+    await tester.enterText(rateField, 'abc');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(deleteButton()).onPressed, isNull);
+
+    await tester.enterText(rateField, '0,002');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(deleteButton()).onPressed, isNotNull);
+    expect(find.textContaining(formatMoney(2, currency: 'USD')), findsWidgets);
+
+    await tester.tap(deleteButton());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tenge'), findsNothing);
+    await openTab(tester, AppStrings.tabExpenses);
+    expect(find.text(formatMoney(2, currency: 'USD')), findsWidgets);
+  });
+
+  testWidgets('cancelling the move leaves the card and its expenses', (
+    tester,
+  ) async {
+    await openMoveDialogToUsdCard(tester);
+
+    await tester.tap(find.text(AppStrings.cancel));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tenge'), findsOneWidget);
+    expect(find.text('Dollar'), findsOneWidget);
+    await openTab(tester, AppStrings.tabExpenses);
+    expect(find.text(formatMoney(1000)), findsWidgets);
   });
 }

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocket/core/constants/app_constants.dart';
+import 'package:pocket/data/models/bank_card.dart';
 import 'package:pocket/data/models/default_categories.dart';
 import 'package:pocket/data/storage/local_store.dart';
 import 'package:pocket/providers/finance_provider.dart';
@@ -290,6 +292,103 @@ void main() {
       finance.deleteCard(ghost.id);
 
       expect(finance.updateCard(ghost), isFalse);
+    });
+  });
+  group('moving expenses when a card is deleted', () {
+    late BankCard kzt;
+    late BankCard usd;
+
+    void addTo(BankCard card, double amount) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: DefaultCategories.food,
+        amount: amount,
+        description: 'x',
+        date: DateTime(2026, 10, 5),
+        notes: '',
+      );
+    }
+
+    setUp(() {
+      kzt = finance.addCard(
+        cardName: 'Tenge',
+        bankName: '',
+        colorValue: 0xFFE53935,
+        currency: 'KZT',
+      );
+      usd = finance.addCard(
+        cardName: 'Dollar',
+        bankName: '',
+        colorValue: 0xFF1E88E5,
+        currency: 'USD',
+      );
+    });
+
+    List<double> amountsOn(BankCard card) =>
+        finance.expensesForCard(card.id).map((e) => e.amount).toList()..sort();
+
+    test('converts every amount by the rate when currencies differ', () {
+      addTo(kzt, 1000);
+      addTo(kzt, 250.5);
+
+      finance.deleteCard(kzt.id, moveToCardId: usd.id, rate: 0.002);
+
+      expect(finance.cardById(kzt.id), isNull);
+      expect(amountsOn(usd), [0.5, 2]);
+    });
+
+    test('leaves amounts alone and needs no rate for the same currency', () {
+      final other = finance.addCard(
+        cardName: 'Tenge 2',
+        bankName: '',
+        colorValue: 0xFF43A047,
+        currency: 'KZT',
+      );
+      addTo(kzt, 1000);
+
+      finance.deleteCard(kzt.id, moveToCardId: other.id);
+
+      expect(amountsOn(other), [1000]);
+    });
+
+    test('a different currency without a rate throws and changes nothing', () {
+      addTo(kzt, 1000);
+
+      expect(
+        () => finance.deleteCard(kzt.id, moveToCardId: usd.id),
+        throwsArgumentError,
+      );
+      expect(
+        () => finance.deleteCard(kzt.id, moveToCardId: usd.id, rate: 0),
+        throwsArgumentError,
+      );
+      expect(finance.cardById(kzt.id), isNotNull);
+      expect(amountsOn(kzt), [1000]);
+      expect(amountsOn(usd), isEmpty);
+    });
+
+    test('a rate that makes an amount zero or too large changes nothing', () {
+      addTo(kzt, 1);
+      addTo(kzt, AppConstants.maxAmount);
+
+      expect(finance.isConversionValid(kzt.id, 0.0001), isFalse);
+      expect(finance.isConversionValid(kzt.id, 2), isFalse);
+      expect(
+        () => finance.deleteCard(kzt.id, moveToCardId: usd.id, rate: 2),
+        throwsArgumentError,
+      );
+      expect(finance.cardById(kzt.id), isNotNull);
+      expect(amountsOn(kzt), [1, AppConstants.maxAmount]);
+    });
+
+    test('moving to a card that does not exist throws and changes nothing', () {
+      addTo(kzt, 1000);
+
+      expect(
+        () => finance.deleteCard(kzt.id, moveToCardId: 'missing'),
+        throwsArgumentError,
+      );
+      expect(amountsOn(kzt), [1000]);
     });
   });
 }

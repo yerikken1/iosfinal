@@ -131,6 +131,34 @@ bool isAmountTooLarge(String input) {
   return cents != null && cents > _maxCents;
 }
 
+final RegExp _plainRate = RegExp(r'^(?:\d+(?:[.,]\d{0,6})?|[.,]\d{1,6})$');
+
+/// The largest exchange rate that [parseRate] accepts.
+const double _maxRate = 1000000;
+
+/// Parses a typed exchange rate: a plain decimal with at most 6 decimals,
+/// above zero and at most 1 000 000. The rate itself is never rounded.
+double? parseRate(String input) {
+  final cleaned = input.replaceAll(RegExp(r'\s'), '');
+  if (!_plainRate.hasMatch(cleaned)) {
+    return null;
+  }
+  final rate = double.parse(cleaned.replaceAll(',', '.'));
+  return rate > 0 && rate <= _maxRate ? rate : null;
+}
+
+/// [amount] times [rate], rounded half up to whole cents.
+///
+/// Done on integers (cents times millionths of a unit) so that results on
+/// exact halves do not depend on floating-point noise.
+double convertAmount(double amount, double rate) {
+  final cents = BigInt.from((amount * 100).round());
+  final micros = BigInt.from((rate * 1000000).round());
+  final million = BigInt.from(1000000);
+  final converted = (cents * micros + million ~/ BigInt.two) ~/ million;
+  return converted.toDouble() / 100;
+}
+
 /// Adds [amounts] as whole cents, so `0.1` ten times is exactly `1`.
 double sumMoney(Iterable<double> amounts) {
   var cents = 0;
