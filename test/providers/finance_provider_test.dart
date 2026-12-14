@@ -248,4 +248,48 @@ void main() {
 
     expect(finance.totalsByCurrency(finance.expenses), {'KZT': 1.0});
   });
+  group('card currency', () {
+    test('cannot change while the card has expenses', () {
+      final example = SpecExample(finance);
+
+      expect(finance.canChangeCurrency(example.kaspi.id), isFalse);
+      final changed = finance.updateCard(
+        example.kaspi.copyWith(currency: 'USD'),
+      );
+
+      expect(changed, isFalse);
+      expect(finance.cardById(example.kaspi.id)!.currency, 'KZT');
+    });
+
+    test('other fields of a card with expenses can still be edited', () {
+      final example = SpecExample(finance);
+
+      final changed = finance.updateCard(
+        example.kaspi.copyWith(cardName: 'Kaspi Red'),
+      );
+
+      expect(changed, isTrue);
+      expect(finance.cardById(example.kaspi.id)!.cardName, 'Kaspi Red');
+    });
+
+    test('can change while the card has no expenses', () {
+      final card = finance.addCard(
+        cardName: 'Empty',
+        bankName: '',
+        colorValue: 0xFFE53935,
+        currency: 'KZT',
+      );
+
+      expect(finance.canChangeCurrency(card.id), isTrue);
+      expect(finance.updateCard(card.copyWith(currency: 'USD')), isTrue);
+      expect(finance.cardById(card.id)!.currency, 'USD');
+    });
+
+    test('updating an unknown card changes nothing and returns false', () {
+      final ghost = SpecExample(finance).kaspi.copyWith(cardName: 'x');
+      finance.deleteCard(ghost.id);
+
+      expect(finance.updateCard(ghost), isFalse);
+    });
+  });
 }

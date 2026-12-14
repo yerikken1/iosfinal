@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_strings.dart';
+import 'package:pocket/data/models/default_categories.dart';
+import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/features/statistics/widgets/category_selection_list.dart';
 
 import '../support/fixtures.dart';
@@ -92,5 +94,58 @@ void main() {
 
     expect(find.text(AppStrings.addCardFirst), findsOneWidget);
     expect(find.widgetWithText(TextFormField, AppStrings.cardName), findsOne);
+  });
+
+  Future<void> openCardEditor(
+    WidgetTester tester, {
+    required bool withExpense,
+  }) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    if (withExpense) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: DefaultCategories.food,
+        amount: 500,
+        description: 'Lunch',
+        date: DateTime(2026, 10, 5),
+        notes: '',
+      );
+    }
+
+    await pumpApp(tester, await reopenStore());
+    await openTab(tester, AppStrings.tabCards);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.edit));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the currency of a card with expenses is locked', (tester) async {
+    await openCardEditor(tester, withExpense: true);
+
+    final dropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    );
+    expect(dropdown.onChanged, isNull);
+    expect(find.text(AppStrings.currencyLockedHint), findsOneWidget);
+  });
+
+  testWidgets('the currency of a card without expenses can be changed', (
+    tester,
+  ) async {
+    await openCardEditor(tester, withExpense: false);
+
+    final dropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    );
+    expect(dropdown.onChanged, isNotNull);
+    expect(find.text(AppStrings.currencyLockedHint), findsNothing);
   });
 }

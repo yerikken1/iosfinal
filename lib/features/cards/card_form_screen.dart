@@ -80,6 +80,10 @@ class _CardFormScreenState extends State<CardFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final currencyLocked =
+        _isEditing &&
+        !context.watch<FinanceProvider>().canChangeCurrency(widget.card!.id);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? AppStrings.editCard : AppStrings.addCard),
@@ -115,8 +119,12 @@ class _CardFormScreenState extends State<CardFormScreen> {
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<String>(
                 initialValue: _currency,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.currency,
+                  helperText: currencyLocked
+                      ? AppStrings.currencyLockedHint
+                      : null,
+                  helperMaxLines: 2,
                 ),
                 items: [
                   for (final currency in Currency.all)
@@ -125,8 +133,9 @@ class _CardFormScreenState extends State<CardFormScreen> {
                       child: Text('${currency.code} ${currency.symbol}'),
                     ),
                 ],
-                onChanged: (value) =>
-                    setState(() => _currency = value ?? _currency),
+                onChanged: currencyLocked
+                    ? null
+                    : (value) => setState(() => _currency = value ?? _currency),
               ),
               const SizedBox(height: AppSpacing.xl),
               const Text(AppStrings.cardColor),

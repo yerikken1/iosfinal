@@ -20,6 +20,8 @@ abstract final class AppStrings {
   static const String bankName = 'Банк атауы (міндетті емес)';
   static const String cardColor = 'Түс';
   static const String currency = 'Валюта';
+  static const String currencyLockedHint =
+      'Шотта шығыстар бар, валютаны өзгертуге болмайды';
   static const String noCards = 'Әлі карта жоқ';
   static const String noCardsHint =
       'Бірінші картаңызды қосып, шығыстарды жазуды бастаңыз.';

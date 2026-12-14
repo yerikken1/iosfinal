@@ -94,13 +94,24 @@ class FinanceProvider extends ChangeNotifier {
     return card;
   }
 
-  void updateCard(BankCard card) {
+  /// Whether the currency of the card can be changed: only while it has no
+  /// expenses, because amounts are never converted behind the user's back.
+  bool canChangeCurrency(String cardId) => expensesForCard(cardId).isEmpty;
+
+  /// Saves [card]; returns false and changes nothing when the card is unknown
+  /// or its currency would change although it already has expenses.
+  bool updateCard(BankCard card) {
     final index = _cards.indexWhere((c) => c.id == card.id);
     if (index == -1) {
-      return;
+      return false;
+    }
+    if (_cards[index].currency != card.currency &&
+        !canChangeCurrency(card.id)) {
+      return false;
     }
     _cards[index] = card;
     _saveCards();
+    return true;
   }
 
   /// Deletes a card; its expenses are moved to [moveToCardId], or deleted
