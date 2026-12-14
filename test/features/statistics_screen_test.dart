@@ -5,6 +5,7 @@ import 'package:pocket/core/utils/formatters.dart';
 import 'package:pocket/data/models/default_categories.dart';
 import 'package:pocket/features/statistics/widgets/category_donut_chart.dart';
 import 'package:pocket/features/statistics/widgets/category_selection_list.dart';
+import 'package:pocket/features/statistics/widgets/totals_banner.dart';
 import 'package:pocket/providers/finance_provider.dart';
 
 import '../support/fixtures.dart';
@@ -19,6 +20,13 @@ void main() {
     SpecExample(FinanceProvider(store), date: DateTime.now());
     await pumpApp(tester, store, size: size);
     await openTab(tester, AppStrings.tabStatistics);
+  }
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
   }
 
   String money(double amount) => formatMoney(amount);
@@ -46,16 +54,17 @@ void main() {
   ) async {
     await openStatistics(tester);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Halyk'));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Halyk'));
 
     expect(chart(tester).total, 35000);
     expect(chart(tester).shares.length, 3);
     expect(inList(find.text(money(25000))), findsOneWidget);
     expect(inList(find.text(money(40000))), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, AppStrings.allCards));
-    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.widgetWithText(ChoiceChip, AppStrings.allCards),
+    );
     expect(chart(tester).total, 97500);
   });
 
@@ -66,9 +75,9 @@ void main() {
 
     expect(find.text(AppStrings.selectedTotal), findsNothing);
 
-    await tester.tap(inList(find.text('Саяхат')));
-    await tester.tap(inList(find.text('Білім')));
-    await tester.tap(inList(find.text('Ойын-сауық')));
+    await tapVisible(tester, inList(find.text('Саяхат')));
+    await tapVisible(tester, inList(find.text('Білім')));
+    await tapVisible(tester, inList(find.text('Ойын-сауық')));
     await tester.pumpAndSettle();
 
     expect(chart(tester).total, 25500);
@@ -77,17 +86,19 @@ void main() {
       DefaultCategories.transport,
       DefaultCategories.shopping,
     });
-    expect(find.text(AppStrings.selectedTotal), findsOneWidget);
-    expect(find.text(money(25500)), findsOneWidget);
-    expect(find.text(AppStrings.monthTotal), findsOneWidget);
-    expect(find.text(money(97500)), findsOneWidget);
+    Finder inBanner(Finder finder) =>
+        find.descendant(of: find.byType(TotalsBanner), matching: finder);
+    expect(inBanner(find.text(AppStrings.selectedTotal)), findsOneWidget);
+    expect(inBanner(find.text(money(25500))), findsOneWidget);
+    expect(inBanner(find.text(AppStrings.monthTotal)), findsOneWidget);
+    expect(inBanner(find.text(money(97500))), findsOneWidget);
   });
 
   testWidgets('the category selection is restored after a restart', (
     tester,
   ) async {
     await openStatistics(tester);
-    await tester.tap(inList(find.text('Саяхат')));
+    await tapVisible(tester, inList(find.text('Саяхат')));
     await tester.pumpAndSettle();
     expect(chart(tester).total, 57500);
 
