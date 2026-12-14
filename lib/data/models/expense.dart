@@ -1,3 +1,5 @@
+import '../../core/constants/app_constants.dart';
+
 /// One manually entered expense, linked to a card and a category by id.
 class Expense {
   const Expense({
@@ -10,12 +12,18 @@ class Expense {
     this.notes = '',
   });
 
+  /// Throws when the saved amount is not a usable money value, so the store
+  /// skips the entry instead of letting it break every total.
   factory Expense.fromJson(Map<String, dynamic> json) {
+    final amount = (json['amount'] as num).toDouble();
+    if (!amount.isFinite || amount <= 0 || amount > AppConstants.maxAmount) {
+      throw FormatException('Amount out of range', amount);
+    }
     return Expense(
       id: json['id'] as String,
       cardId: json['cardId'] as String,
       categoryId: json['categoryId'] as String,
-      amount: (json['amount'] as num).toDouble(),
+      amount: amount,
       description: json['description'] as String,
       date: DateTime.parse(json['date'] as String),
       notes: json['notes'] as String? ?? '',

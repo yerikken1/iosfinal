@@ -352,4 +352,58 @@ void main() {
     expect(find.text('₸'), findsNothing);
     expect(find.text(r'$'), findsOneWidget);
   });
+
+  testWidgets('an expense with an unknown category can be opened for editing', (
+    tester,
+  ) async {
+    final card = BankCard(
+      id: 'k',
+      cardName: 'Kaspi Gold',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+      createdAt: DateTime(2026, 10, 1),
+    );
+    final orphan = Expense(
+      id: 'e',
+      cardId: 'k',
+      categoryId: 'deleted-category',
+      amount: 777,
+      description: 'Mystery',
+      date: DateTime(2026, 10, 5),
+    );
+    final store = await createStore({
+      'cards': jsonEncode([card.toJson()]),
+      'expenses': jsonEncode([orphan.toJson()]),
+    });
+
+    await pumpApp(tester, store);
+    await openTab(tester, AppStrings.tabExpenses);
+    await tester.tap(find.text('Mystery'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(AppStrings.editExpense), findsOneWidget);
+  });
+
+  testWidgets('an expense on an unknown card shows no wrong currency', (
+    tester,
+  ) async {
+    final orphan = Expense(
+      id: 'e',
+      cardId: 'gone-card',
+      categoryId: DefaultCategories.food,
+      amount: 777,
+      description: 'Mystery',
+      date: DateTime(2026, 10, 5),
+    );
+    final store = await createStore({
+      'expenses': jsonEncode([orphan.toJson()]),
+    });
+
+    await pumpApp(tester, store);
+    await openTab(tester, AppStrings.tabExpenses);
+
+    expect(find.text(formatMoney(777, currency: '?')), findsOneWidget);
+    expect(find.text(formatMoney(777)), findsNothing);
+  });
 }

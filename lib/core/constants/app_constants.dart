@@ -5,6 +5,9 @@ abstract final class AppConstants {
   /// Currency preselected for every new card.
   static const String defaultCurrency = 'KZT';
 
+  /// Shown instead of a currency symbol when an expense's card is gone.
+  static const String unknownCurrency = '?';
+
   /// Largest amount a single expense may have, in any currency.
   static const double maxAmount = 999999999999.99;
 

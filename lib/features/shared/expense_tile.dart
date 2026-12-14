@@ -13,7 +13,7 @@ import 'category_avatar.dart';
 /// One expense as a card: category icon, title, card and date, amount, menu.
 ///
 /// A [category] or [card] that can no longer be found is shown as
-/// "uncategorized" or in the default currency, so the expense never vanishes
+/// "uncategorized" or with a "?" instead of a currency, so the expense never vanishes
 /// from the list while still counting in the totals.
 class ExpenseTile extends StatelessWidget {
   const ExpenseTile({
@@ -89,7 +89,7 @@ class ExpenseTile extends StatelessWidget {
                   child: Text(
                     formatMoney(
                       expense.amount,
-                      currency: card?.currency ?? AppConstants.defaultCurrency,
+                      currency: card?.currency ?? AppConstants.unknownCurrency,
                     ),
                     style: AppTextStyles.amount,
                   ),

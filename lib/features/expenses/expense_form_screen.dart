@@ -48,13 +48,21 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       text: expense?.description ?? '',
     );
     _notesController = TextEditingController(text: expense?.notes ?? '');
-    _cardId =
+    // An id that no longer matches a card or category is left empty, so the
+    // dropdown asks for a valid one instead of keeping a dangling id.
+    final cardId =
         expense?.cardId ??
         widget.initialCardId ??
         (finance.cards.isEmpty ? null : finance.cards.first.id);
-    _categoryId =
+    _cardId = cardId != null && finance.cardById(cardId) != null
+        ? cardId
+        : null;
+    final categoryId =
         expense?.categoryId ??
         (finance.categories.isEmpty ? null : finance.categories.first.id);
+    _categoryId = categoryId != null && finance.categoryById(categoryId) != null
+        ? categoryId
+        : null;
     _date = expense?.date ?? DateTime.now();
   }
 

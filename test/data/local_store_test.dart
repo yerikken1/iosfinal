@@ -60,4 +60,20 @@ void main() {
     expect(store.loadCards(), isEmpty);
     expect(store.loadCategories(), isNull);
   });
+
+  test('expenses with an impossible amount are skipped, not loaded', () async {
+    Map<String, dynamic> withAmount(String id, Object amount) =>
+        expenseJson(id)..['amount'] = amount;
+    final store = await createStore({
+      'expenses': jsonEncode([
+        expenseJson('ok'),
+        withAmount('huge', 1e308),
+        withAmount('over', 1000000000000.0),
+        withAmount('zero', 0),
+        withAmount('negative', -5),
+      ]),
+    });
+
+    expect(store.loadExpenses().map((e) => e.id), ['ok']);
+  });
 }
