@@ -72,6 +72,7 @@ abstract final class AppStrings {
   static const String selectAll = 'Барлығын таңдау';
   static const String clearAll = 'Таңдауды тазарту';
   static const String noDataMonth = 'Бұл айда шығыс жоқ';
+  static const String uncategorized = 'Санатсыз';
   static const String noCategorySelected = 'Диаграмма үшін санат таңдаңыз';
   static const String mixedCurrencies =
       'Карталар әртүрлі валютада. Сомалар айырбастаусыз, валюта бойынша '

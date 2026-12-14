@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -10,6 +11,10 @@ import '../../data/models/expense_category.dart';
 import 'category_avatar.dart';
 
 /// One expense as a card: category icon, title, card and date, amount, menu.
+///
+/// A [category] or [card] that can no longer be found is shown as
+/// "uncategorized" or in the default currency, so the expense never vanishes
+/// from the list while still counting in the totals.
 class ExpenseTile extends StatelessWidget {
   const ExpenseTile({
     super.key,
@@ -22,8 +27,8 @@ class ExpenseTile extends StatelessWidget {
   });
 
   final Expense expense;
-  final ExpenseCategory category;
-  final BankCard card;
+  final ExpenseCategory? category;
+  final BankCard? card;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -33,9 +38,10 @@ class ExpenseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final shownCategory = category ?? _unknownCategory;
     final subtitle = [
-      category.name,
-      if (showCard) card.cardName,
+      shownCategory.name,
+      if (showCard && card != null) card!.cardName,
       formatDate(expense.date),
     ].join(' · ');
 
@@ -51,7 +57,7 @@ class ExpenseTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CategoryAvatar(category: category),
+              CategoryAvatar(category: shownCategory),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -75,7 +81,10 @@ class ExpenseTile extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                formatMoney(expense.amount, currency: card.currency),
+                formatMoney(
+                  expense.amount,
+                  currency: card?.currency ?? AppConstants.defaultCurrency,
+                ),
                 style: AppTextStyles.amount,
               ),
               PopupMenuButton<_ExpenseAction>(
@@ -101,5 +110,12 @@ class ExpenseTile extends StatelessWidget {
     );
   }
 }
+
+final ExpenseCategory _unknownCategory = ExpenseCategory(
+  id: '',
+  name: AppStrings.uncategorized,
+  colorValue: 0xFF9E9E9E,
+  createdAt: DateTime(2000),
+);
 
 enum _ExpenseAction { edit, delete }

@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_strings.dart';
 import 'package:pocket/core/utils/formatters.dart';
+import 'package:pocket/data/models/bank_card.dart';
+import 'package:pocket/data/models/expense.dart';
 import 'package:pocket/data/models/default_categories.dart';
 import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/features/statistics/widgets/category_selection_list.dart';
@@ -283,5 +287,35 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(CalendarDatePicker), findsOneWidget);
+  });
+
+  testWidgets('an expense with an unknown category is still listed and '
+      'counted', (tester) async {
+    final card = BankCard(
+      id: 'k',
+      cardName: 'Kaspi Gold',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+      createdAt: DateTime(2026, 10, 1),
+    );
+    final orphan = Expense(
+      id: 'e',
+      cardId: 'k',
+      categoryId: 'deleted-category',
+      amount: 777,
+      description: 'Mystery',
+      date: DateTime(2026, 10, 5),
+    );
+    final store = await createStore({
+      'cards': jsonEncode([card.toJson()]),
+      'expenses': jsonEncode([orphan.toJson()]),
+    });
+
+    await pumpApp(tester, store);
+    await openTab(tester, AppStrings.tabExpenses);
+
+    expect(find.text('Mystery'), findsOneWidget);
+    expect(find.textContaining(AppStrings.uncategorized), findsOneWidget);
+    expect(find.text(formatMoney(777)), findsNWidgets(2));
   });
 }

@@ -164,17 +164,12 @@ class _HistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceProvider>();
-    final card = finance.cardById(expense.cardId);
-    final category = finance.categoryById(expense.categoryId);
-    if (card == null || category == null) {
-      return const SizedBox.shrink();
-    }
 
     return ExpenseTile(
       key: ValueKey(expense.id),
       expense: expense,
-      card: card,
-      category: category,
+      card: finance.cardById(expense.cardId),
+      category: finance.categoryById(expense.categoryId),
       showCard: false,
       onEdit: () => openExpenseForm(context, expense: expense),
       onDelete: () => deleteExpenseWithConfirm(context, expense),

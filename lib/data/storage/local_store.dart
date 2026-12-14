@@ -75,19 +75,31 @@ class LocalStore {
   Future<void> saveStatsCurrency(String currency) =>
       _prefs.setString(_currencyKey, currency);
 
+  /// Decodes a saved list item by item, so one malformed entry is skipped
+  /// instead of losing the whole list.
+  ///
+  /// Null when nothing was saved, when the text is not a JSON list, or when
+  /// it holds items but none of them can be read.
   List<T>? _readList<T>(String key, T Function(Map<String, dynamic>) fromJson) {
     final raw = _prefs.getString(key);
     if (raw == null) {
       return null;
     }
+    final List<dynamic> decoded;
     try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      return [
-        for (final item in decoded) fromJson(item as Map<String, dynamic>),
-      ];
+      decoded = jsonDecode(raw) as List<dynamic>;
     } on Object {
       return null;
     }
+    final items = <T>[];
+    for (final item in decoded) {
+      try {
+        items.add(fromJson(item as Map<String, dynamic>));
+      } on Object {
+        continue;
+      }
+    }
+    return decoded.isNotEmpty && items.isEmpty ? null : items;
   }
 
   Future<void> _writeList(String key, Iterable<Map<String, dynamic>> items) {
