@@ -91,8 +91,15 @@ double? parseAmount(String input) {
 
 final Random _random = Random();
 
+/// Upper bound for the random part of an id.
+///
+/// A literal, not `1 << 32`: on the web bit shifts are 32-bit, so that
+/// expression is 0 there and `nextInt` throws, which stopped cards from
+/// being added at all.
+const int _randomRange = 4294967296;
+
 /// A unique id for a new card, category or expense.
 String generateId() {
   final time = DateTime.now().microsecondsSinceEpoch;
-  return '$time-${_random.nextInt(1 << 32)}';
+  return '$time-${_random.nextInt(_randomRange)}';
 }
