@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/formatters.dart';
+import '../../data/models/expense.dart';
+import '../../providers/finance_provider.dart';
+import '../../services/analytics_service.dart';
+import '../shared/content_width.dart';
+import '../shared/empty_state.dart';
+import '../shared/expense_tile.dart';
+import 'expense_actions.dart';
+import 'widgets/expense_filter_bar.dart';
+
+/// Lists every expense of every card, filterable by card, category and date.
+class ExpensesScreen extends StatefulWidget {
+  const ExpensesScreen({super.key});
+
+  @override
+  State<ExpensesScreen> createState() => _ExpensesScreenState();
+}
+
+class _ExpensesScreenState extends State<ExpensesScreen> {
+  String? _cardId;
+  String? _categoryId;
+  DateTimeRange? _dateRange;
+
+  @override
+  Widget build(BuildContext context) {
+    final finance = context.watch<FinanceProvider>();
+    final cardId = _cardId != null && finance.cardById(_cardId!) != null
+        ? _cardId
+        : null;
+    final visible = AnalyticsService.filter(
+      finance.expenses,
+      cardId: cardId,
+      categoryId: _categoryId,
+      from: _dateRange?.start,
+      to: _dateRange?.end,
+    );
+    final hasFilter =
+        cardId != null || _categoryId != null || _dateRange != null;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.tabExpenses)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => openExpenseForm(context, cardId: cardId),
+        icon: const Icon(Icons.add),
+        label: const Text(AppStrings.addExpense),
+      ),
+      body: ContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: ExpenseFilterBar(
+                cards: finance.cards,
+                categories: finance.categories,
+                cardId: cardId,
+                categoryId: _categoryId,
+                dateRange: _dateRange,
+                onCardChanged: (id) => setState(() => _cardId = id),
+                onCategoryChanged: (id) => setState(() => _categoryId = id),
+                onDateRangeChanged: (range) =>
+                    setState(() => _dateRange = range),
+              ),
+            ),
+            if (visible.isNotEmpty)
+              _TotalRow(
+                label: hasFilter ? AppStrings.filteredTotal : AppStrings.total,
+                total: formatTotals(finance.totalsByCurrency(visible)),
+              ),
+            Expanded(
+              child: visible.isEmpty
+                  ? EmptyState(
+                      icon: Icons.receipt_long,
+                      title: AppStrings.noExpenses,
+                      message: AppStrings.noExpensesHint,
+                      action: hasFilter
+                          ? TextButton(
+                              onPressed: () => setState(() {
+                                _cardId = null;
+                                _categoryId = null;
+                                _dateRange = null;
+                              }),
+                              child: const Text(AppStrings.resetFilters),
+                            )
+                          : null,
+                    )
+                  : _ExpenseList(expenses: visible),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TotalRow extends StatelessWidget {
+  const _TotalRow({required this.label, required this.total});
+
+  final String label;
+  final String total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: AppTextStyles.sectionTitle)),
+          Flexible(
+            child: Text(
+              total,
+              style: AppTextStyles.amount,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpenseList extends StatelessWidget {
+  const _ExpenseList({required this.expenses});
+
+  final List<Expense> expenses;
+
+  @override
+  Widget build(BuildContext context) {
+    final finance = context.watch<FinanceProvider>();
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppConstants.fabClearance,
+      ),
+      itemCount: expenses.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (context, index) {
+        final expense = expenses[index];
+        final card = finance.cardById(expense.cardId);
+        final category = finance.categoryById(expense.categoryId);
+        if (card == null || category == null) {
+          return const SizedBox.shrink();
+        }
+        return ExpenseTile(
+          key: ValueKey(expense.id),
+          expense: expense,
+          card: card,
+          category: category,
+          onEdit: () => openExpenseForm(context, expense: expense),
+          onDelete: () => deleteExpenseWithConfirm(context, expense),
+        );
+      },
+    );
+  }
+}
