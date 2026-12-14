@@ -162,8 +162,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 ),
                 decoration: const InputDecoration(labelText: AppStrings.amount),
                 validator: (value) {
-                  final amount = parseAmount(value ?? '');
-                  return amount == null || amount <= 0
+                  final text = value ?? '';
+                  if (isAmountTooLarge(text)) {
+                    return AppStrings.amountTooLarge;
+                  }
+                  return parseAmount(text) == null
                       ? AppStrings.invalidAmount
                       : null;
                 },

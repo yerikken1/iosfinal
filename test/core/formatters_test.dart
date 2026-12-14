@@ -34,11 +34,52 @@ void main() {
     expect(formatMonthShort(DateTime(2026, 10)), 'қаз');
   });
 
-  test('parseAmount accepts commas, dots and spaces', () {
+  test('parseAmount accepts plain decimals with comma, dot and spaces', () {
     expect(parseAmount('12 500,50'), 12500.5);
     expect(parseAmount('3.5'), 3.5);
-    expect(parseAmount('abc'), isNull);
-    expect(parseAmount(''), isNull);
+    expect(parseAmount('.5'), 0.5);
+    expect(parseAmount('5.'), 5);
+  });
+
+  test('parseAmount rounds half up to 2 decimals', () {
+    expect(parseAmount('10.999'), 11);
+    expect(parseAmount('1.005'), 1.01);
+    expect(parseAmount('2.675'), 2.68);
+  });
+
+  test('parseAmount rejects non-plain, non-positive and too large input', () {
+    for (final bad in [
+      'NaN',
+      'Infinity',
+      '1e5',
+      '1e308',
+      '+5',
+      '-5',
+      '0',
+      '0,004',
+      '',
+      ' ',
+      'abc',
+      '1.234,56',
+      '1,234.56',
+      '1_000',
+    ]) {
+      expect(parseAmount(bad), isNull, reason: bad);
+    }
+    expect(parseAmount('999999999999,99'), 999999999999.99);
+    expect(parseAmount('1000000000000'), isNull);
+  });
+
+  test('isAmountTooLarge is true only for plain decimals above the limit', () {
+    expect(isAmountTooLarge('1000000000000'), isTrue);
+    expect(isAmountTooLarge('999999999999,99'), isFalse);
+    expect(isAmountTooLarge('abc'), isFalse);
+    expect(isAmountTooLarge('NaN'), isFalse);
+  });
+
+  test('formatMoney shows no minus for a value that rounds to zero', () {
+    expect(formatMoney(-0.001), '0\u00A0₸');
+    expect(formatMoney(-5), '-5\u00A0₸');
   });
 
   test('generateId returns a different id each time', () {

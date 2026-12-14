@@ -46,6 +46,7 @@ abstract final class AppStrings {
   static const String date = 'Күні';
   static const String notes = 'Ескертпелер (міндетті емес)';
   static const String invalidAmount = 'Нөлден үлкен сан енгізіңіз';
+  static const String amountTooLarge = 'Сома тым үлкен';
   static const String addCardFirst = 'Алдымен карта қосыңыз';
   static const String deleteExpenseTitle = 'Шығысты жою';
   static const String noExpenses = 'Шығыс табылмады';

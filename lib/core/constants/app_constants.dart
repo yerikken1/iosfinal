@@ -5,6 +5,9 @@ abstract final class AppConstants {
   /// Currency preselected for every new card.
   static const String defaultCurrency = 'KZT';
 
+  /// Largest amount a single expense may have, in any currency.
+  static const double maxAmount = 999999999999.99;
+
   /// Width at which screens switch to a wider layout.
   static const double tabletBreakpoint = 600;
 
