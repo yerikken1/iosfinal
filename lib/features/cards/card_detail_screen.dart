@@ -97,6 +97,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
         onPressed: () => openExpenseForm(context, cardId: card.id),
         icon: const Icon(Icons.add),
         label: const Text(AppStrings.addExpense),

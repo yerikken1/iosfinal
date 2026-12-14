@@ -45,6 +45,7 @@ class CardsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.tabCards)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
         label: const Text(AppStrings.addCard),
