@@ -63,18 +63,16 @@ class FinanceProvider extends ChangeNotifier {
 
   /// Sums [expenses] per currency, using the currency of each expense's card.
   Map<String, double> totalsByCurrency(Iterable<Expense> expenses) {
-    final totals = <String, double>{};
+    final entered = <String, List<double>>{};
     for (final expense in expenses) {
       final currency = cardById(expense.cardId)?.currency;
       if (currency != null) {
-        totals.update(
-          currency,
-          (sum) => sum + expense.amount,
-          ifAbsent: () => expense.amount,
-        );
+        entered.putIfAbsent(currency, () => []).add(expense.amount);
       }
     }
-    return totals;
+    return {
+      for (final entry in entered.entries) entry.key: sumMoney(entry.value),
+    };
   }
 
   BankCard addCard({

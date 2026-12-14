@@ -131,6 +131,15 @@ bool isAmountTooLarge(String input) {
   return cents != null && cents > _maxCents;
 }
 
+/// Adds [amounts] as whole cents, so `0.1` ten times is exactly `1`.
+double sumMoney(Iterable<double> amounts) {
+  var cents = 0;
+  for (final amount in amounts) {
+    cents += (amount * 100).round();
+  }
+  return cents / 100;
+}
+
 final Random _random = Random();
 
 /// Upper bound for the random part of an id.

@@ -206,4 +206,48 @@ void main() {
       expect(AnalyticsService.filter(all, to: DateTime(2026, 10, 4)), isEmpty);
     });
   });
+  group('sums in whole cents', () {
+    late FinanceProvider decimals;
+
+    setUp(() async {
+      decimals = FinanceProvider(await createStore());
+      final card = decimals.addCard(
+        cardName: 'Cents',
+        bankName: '',
+        colorValue: 0xFFE53935,
+        currency: 'KZT',
+      );
+      for (var i = 0; i < 10; i++) {
+        decimals.addExpense(
+          cardId: card.id,
+          categoryId: DefaultCategories.food,
+          amount: 0.1,
+          description: 'tenth',
+          date: DateTime(2026, 10, 5),
+          notes: '',
+        );
+      }
+    });
+
+    test('ten expenses of 0.1 make exactly 1 in the month total', () {
+      final total = AnalyticsService.monthTotal(
+        expenses: decimals.expenses,
+        month: fixtureMonth,
+      );
+
+      expect(total, 1.0);
+    });
+
+    test('summarize gives exactly 1 for the category and both totals', () {
+      final summary = AnalyticsService.summarize(
+        expenses: decimals.expenses,
+        categories: decimals.categories,
+        month: fixtureMonth,
+      );
+
+      expect(amountOf(summary, DefaultCategories.food), 1.0);
+      expect(summary.fullTotal, 1.0);
+      expect(summary.selectedTotal, 1.0);
+    });
+  });
 }

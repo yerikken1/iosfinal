@@ -227,4 +227,25 @@ void main() {
       expect(restored.expenses, isEmpty);
     });
   });
+
+  test('totalsByCurrency sums amounts in whole cents', () {
+    final card = finance.addCard(
+      cardName: 'Cents',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    for (var i = 0; i < 10; i++) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: DefaultCategories.food,
+        amount: 0.1,
+        description: 'tenth',
+        date: DateTime(2026, 10, 5),
+        notes: '',
+      );
+    }
+
+    expect(finance.totalsByCurrency(finance.expenses), {'KZT': 1.0});
+  });
 }

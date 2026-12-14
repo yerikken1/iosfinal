@@ -1,3 +1,4 @@
+import '../core/utils/formatters.dart';
 import '../data/models/expense.dart';
 import '../data/models/expense_category.dart';
 
@@ -96,27 +97,25 @@ abstract final class AnalyticsService {
     Set<String>? cardIds,
     Set<String> hiddenCategoryIds = const {},
   }) {
-    final amounts = <String, double>{};
+    final entered = <String, List<double>>{};
     for (final expense in expenses) {
       if (isSameMonth(expense.date, month) &&
           (cardIds == null || cardIds.contains(expense.cardId))) {
-        amounts.update(
-          expense.categoryId,
-          (sum) => sum + expense.amount,
-          ifAbsent: () => expense.amount,
-        );
+        entered.putIfAbsent(expense.categoryId, () => []).add(expense.amount);
       }
     }
+    final amounts = {
+      for (final entry in entered.entries) entry.key: sumMoney(entry.value),
+    };
 
-    var fullTotal = 0.0;
-    var selectedTotal = 0.0;
-    for (final category in categories) {
-      final amount = amounts[category.id] ?? 0;
-      fullTotal += amount;
-      if (!hiddenCategoryIds.contains(category.id)) {
-        selectedTotal += amount;
-      }
-    }
+    final fullTotal = sumMoney(
+      categories.map((category) => amounts[category.id] ?? 0),
+    );
+    final selectedTotal = sumMoney(
+      categories
+          .where((category) => !hiddenCategoryIds.contains(category.id))
+          .map((category) => amounts[category.id] ?? 0),
+    );
 
     final shares = <CategoryShare>[
       for (final category in categories)
@@ -145,14 +144,12 @@ abstract final class AnalyticsService {
     required DateTime month,
     Set<String>? cardIds,
   }) {
-    var total = 0.0;
-    for (final expense in expenses) {
-      if (isSameMonth(expense.date, month) &&
-          (cardIds == null || cardIds.contains(expense.cardId))) {
-        total += expense.amount;
-      }
-    }
-    return total;
+    return sumMoney([
+      for (final expense in expenses)
+        if (isSameMonth(expense.date, month) &&
+            (cardIds == null || cardIds.contains(expense.cardId)))
+          expense.amount,
+    ]);
   }
 
   /// Totals for the [months] months ending at [endMonth], oldest first.

@@ -82,6 +82,12 @@ void main() {
     expect(formatMoney(-5), '-5\u00A0₸');
   });
 
+  test('sumMoney adds in whole cents', () {
+    expect(sumMoney([0.1, 0.2]), 0.3);
+    expect(sumMoney([for (var i = 0; i < 10; i++) 0.1]), 1.0);
+    expect(sumMoney(const []), 0);
+  });
+
   test('generateId returns a different id each time', () {
     expect({for (var i = 0; i < 100; i++) generateId()}.length, 100);
   });
