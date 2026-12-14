@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/currencies.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/expense.dart';
 import '../../providers/finance_provider.dart';
@@ -162,7 +164,15 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(labelText: AppStrings.amount),
+                decoration: InputDecoration(
+                  labelText: AppStrings.amount,
+                  suffixText: _cardId == null
+                      ? null
+                      : Currency.symbolOf(
+                          finance.cardById(_cardId!)?.currency ??
+                              AppConstants.defaultCurrency,
+                        ),
+                ),
                 validator: (value) {
                   final text = value ?? '';
                   if (isAmountTooLarge(text)) {

@@ -318,4 +318,38 @@ void main() {
     expect(find.textContaining(AppStrings.uncategorized), findsOneWidget);
     expect(find.text(formatMoney(777)), findsNWidgets(2));
   });
+
+  testWidgets('the amount field shows the symbol of the chosen card', (
+    tester,
+  ) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    finance.addCard(
+      cardName: 'Tenge',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    finance.addCard(
+      cardName: 'Dollar',
+      bankName: '',
+      colorValue: 0xFF1E88E5,
+      currency: 'USD',
+    );
+
+    await pumpApp(tester, await reopenStore());
+    await openTab(tester, AppStrings.tabExpenses);
+    await tester.tap(find.text(AppStrings.addExpense));
+    await tester.pumpAndSettle();
+
+    expect(find.text('₸'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dollar · USD').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('₸'), findsNothing);
+    expect(find.text(r'$'), findsOneWidget);
+  });
 }
