@@ -1,0 +1,199 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../core/utils/formatters.dart';
+import '../data/models/bank_card.dart';
+import '../data/models/default_categories.dart';
+import '../data/models/expense.dart';
+import '../data/models/expense_category.dart';
+import '../data/storage/local_store.dart';
+
+/// The single source of truth for cards, categories and expenses.
+///
+/// Every change is saved to the device and announced to all listeners, so
+/// card screens, the expense list and the statistics always agree.
+class FinanceProvider extends ChangeNotifier {
+  FinanceProvider(this._store) {
+    _cards = List.of(_store.loadCards());
+    _expenses = List.of(_store.loadExpenses())
+      ..sort((a, b) => b.date.compareTo(a.date));
+
+    final saved = _store.loadCategories();
+    _categories = List.of(saved ?? DefaultCategories.create());
+    if (saved == null) {
+      unawaited(_store.saveCategories(_categories));
+    }
+  }
+
+  final LocalStore _store;
+  late List<BankCard> _cards;
+  late List<ExpenseCategory> _categories;
+  late List<Expense> _expenses;
+
+  List<BankCard> get cards => List.unmodifiable(_cards);
+  List<ExpenseCategory> get categories => List.unmodifiable(_categories);
+
+  /// Every expense of every card, newest first.
+  List<Expense> get expenses => List.unmodifiable(_expenses);
+
+  BankCard? cardById(String id) {
+    for (final card in _cards) {
+      if (card.id == id) {
+        return card;
+      }
+    }
+    return null;
+  }
+
+  ExpenseCategory? categoryById(String id) {
+    for (final category in _categories) {
+      if (category.id == id) {
+        return category;
+      }
+    }
+    return null;
+  }
+
+  List<Expense> expensesForCard(String cardId) =>
+      _expenses.where((e) => e.cardId == cardId).toList();
+
+  bool isCategoryInUse(String categoryId) =>
+      _expenses.any((e) => e.categoryId == categoryId);
+
+  /// Sums [expenses] per currency, using the currency of each expense's card.
+  Map<String, double> totalsByCurrency(Iterable<Expense> expenses) {
+    final totals = <String, double>{};
+    for (final expense in expenses) {
+      final currency = cardById(expense.cardId)?.currency;
+      if (currency != null) {
+        totals.update(
+          currency,
+          (sum) => sum + expense.amount,
+          ifAbsent: () => expense.amount,
+        );
+      }
+    }
+    return totals;
+  }
+
+  BankCard addCard({
+    required String cardName,
+    required String bankName,
+    required int colorValue,
+    required String currency,
+  }) {
+    final card = BankCard(
+      id: generateId(),
+      cardName: cardName,
+      bankName: bankName,
+      colorValue: colorValue,
+      currency: currency,
+      createdAt: DateTime.now(),
+    );
+    _cards.add(card);
+    _saveCards();
+    return card;
+  }
+
+  void updateCard(BankCard card) {
+    final index = _cards.indexWhere((c) => c.id == card.id);
+    if (index == -1) {
+      return;
+    }
+    _cards[index] = card;
+    _saveCards();
+  }
+
+  /// Deletes a card; its expenses are moved to [moveToCardId], or deleted
+  /// with it when that is null.
+  void deleteCard(String cardId, {String? moveToCardId}) {
+    _cards.removeWhere((c) => c.id == cardId);
+    if (moveToCardId == null) {
+      _expenses.removeWhere((e) => e.cardId == cardId);
+    } else {
+      _expenses = [
+        for (final e in _expenses)
+          e.cardId == cardId ? e.copyWith(cardId: moveToCardId) : e,
+      ];
+    }
+    unawaited(_store.saveExpenses(_expenses));
+    _saveCards();
+  }
+
+  ExpenseCategory addCategory({
+    required String name,
+    required int colorValue,
+    required String iconKey,
+  }) {
+    final category = ExpenseCategory(
+      id: generateId(),
+      name: name,
+      colorValue: colorValue,
+      iconKey: iconKey,
+      createdAt: DateTime.now(),
+    );
+    _categories.add(category);
+    unawaited(_store.saveCategories(_categories));
+    notifyListeners();
+    return category;
+  }
+
+  /// Deletes an unused category; returns false when expenses still use it.
+  bool deleteCategory(String categoryId) {
+    if (isCategoryInUse(categoryId)) {
+      return false;
+    }
+    _categories.removeWhere((c) => c.id == categoryId);
+    unawaited(_store.saveCategories(_categories));
+    notifyListeners();
+    return true;
+  }
+
+  Expense addExpense({
+    required String cardId,
+    required String categoryId,
+    required double amount,
+    required String description,
+    required DateTime date,
+    required String notes,
+  }) {
+    final expense = Expense(
+      id: generateId(),
+      cardId: cardId,
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      date: date,
+      notes: notes,
+    );
+    _expenses.add(expense);
+    _saveExpenses();
+    return expense;
+  }
+
+  void updateExpense(Expense expense) {
+    final index = _expenses.indexWhere((e) => e.id == expense.id);
+    if (index == -1) {
+      return;
+    }
+    _expenses[index] = expense;
+    _saveExpenses();
+  }
+
+  void deleteExpense(String expenseId) {
+    _expenses.removeWhere((e) => e.id == expenseId);
+    _saveExpenses();
+  }
+
+  void _saveCards() {
+    unawaited(_store.saveCards(_cards));
+    notifyListeners();
+  }
+
+  void _saveExpenses() {
+    _expenses.sort((a, b) => b.date.compareTo(a.date));
+    unawaited(_store.saveExpenses(_expenses));
+    notifyListeners();
+  }
+}
