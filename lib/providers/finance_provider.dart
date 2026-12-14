@@ -17,14 +17,19 @@ import '../data/storage/local_store.dart';
 class FinanceProvider extends ChangeNotifier {
   FinanceProvider(this._store) {
     _cards = List.of(_store.loadCards());
-    _expenses = List.of(_store.loadExpenses())
-      ..sort((a, b) => b.date.compareTo(a.date));
+    _expenses = List.of(_store.loadExpenses())..sort(_newestFirst);
 
     final saved = _store.loadCategories();
     _categories = List.of(saved ?? DefaultCategories.create());
     if (saved == null) {
       unawaited(_store.saveCategories(_categories));
     }
+  }
+
+  /// Later dates first; on the same date the one created last comes first.
+  static int _newestFirst(Expense a, Expense b) {
+    final byDate = b.date.compareTo(a.date);
+    return byDate != 0 ? byDate : b.id.compareTo(a.id);
   }
 
   final LocalStore _store;
@@ -238,7 +243,7 @@ class FinanceProvider extends ChangeNotifier {
   }
 
   void _saveExpenses() {
-    _expenses.sort((a, b) => b.date.compareTo(a.date));
+    _expenses.sort(_newestFirst);
     unawaited(_store.saveExpenses(_expenses));
     notifyListeners();
   }

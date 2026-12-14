@@ -391,4 +391,29 @@ void main() {
       expect(amountsOn(kzt), [1000]);
     });
   });
+
+  test('expenses on one date are listed newest-created first, also after a '
+      'restart', () async {
+    final card = finance.addCard(
+      cardName: 'Order',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    for (final name in ['a', 'b', 'c']) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: DefaultCategories.food,
+        amount: 1,
+        description: name,
+        date: DateTime(2026, 10, 5),
+        notes: '',
+      );
+    }
+
+    expect(finance.expenses.map((e) => e.description), ['c', 'b', 'a']);
+
+    final restored = FinanceProvider(await reopenStore());
+    expect(restored.expenses.map((e) => e.description), ['c', 'b', 'a']);
+  });
 }

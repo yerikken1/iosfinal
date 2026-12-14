@@ -119,6 +119,14 @@ void main() {
     expect(sumMoney(const []), 0);
   });
 
+  test('generateId ids increase, so later ids sort after earlier ones', () {
+    final ids = [for (var i = 0; i < 200; i++) generateId()];
+
+    for (var i = 1; i < ids.length; i++) {
+      expect(ids[i].compareTo(ids[i - 1]), greaterThan(0), reason: '$i');
+    }
+  });
+
   test('generateId returns a different id each time', () {
     expect({for (var i = 0; i < 100; i++) generateId()}.length, 100);
   });

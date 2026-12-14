@@ -228,4 +228,60 @@ void main() {
     await openTab(tester, AppStrings.tabExpenses);
     expect(find.text(formatMoney(1000)), findsWidgets);
   });
+
+  Future<DateTime> openExpenseEditor(
+    WidgetTester tester, {
+    required int daysFromToday,
+  }) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    final now = DateTime.now();
+    final date = DateTime(now.year, now.month, now.day + daysFromToday);
+    finance.addExpense(
+      cardId: card.id,
+      categoryId: DefaultCategories.food,
+      amount: 500,
+      description: 'Lunch',
+      date: date,
+      notes: '',
+    );
+
+    await pumpApp(tester, await reopenStore());
+    await openTab(tester, AppStrings.tabExpenses);
+    await tester.tap(find.text('Lunch'));
+    await tester.pumpAndSettle();
+    return date;
+  }
+
+  testWidgets('the date picker never offers a day after today', (tester) async {
+    await openExpenseEditor(tester, daysFromToday: 0);
+
+    await tester.tap(find.byIcon(Icons.calendar_today));
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    final picker = tester.widget<CalendarDatePicker>(
+      find.byType(CalendarDatePicker),
+    );
+    expect(picker.lastDate, DateTime(now.year, now.month, now.day));
+  });
+
+  testWidgets('an expense saved with a future date can still be edited', (
+    tester,
+  ) async {
+    final tomorrow = await openExpenseEditor(tester, daysFromToday: 1);
+    expect(find.text(formatDate(tomorrow)), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.calendar_today));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+  });
 }

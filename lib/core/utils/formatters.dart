@@ -177,8 +177,14 @@ final Random _random = Random();
 /// being added at all.
 const int _randomRange = 4294967296;
 
+int _lastTime = 0;
+
 /// A unique id for a new card, category or expense.
+///
+/// Ids grow with creation order (the time never goes back or repeats), so
+/// sorting by id puts later items after earlier ones.
 String generateId() {
-  final time = DateTime.now().microsecondsSinceEpoch;
-  return '$time-${_random.nextInt(_randomRange)}';
+  final now = DateTime.now().microsecondsSinceEpoch;
+  _lastTime = now > _lastTime ? now : _lastTime + 1;
+  return '$_lastTime-${_random.nextInt(_randomRange)}';
 }
