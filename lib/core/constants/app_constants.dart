@@ -18,7 +18,7 @@ abstract final class AppConstants {
   static const double swatchSize = 40;
   static const double emptyStateIconSize = 56;
 
-  static const double bankCardHeight = 132;
+  static const double bankCardHeight = 150;
   static const double donutHeight = 260;
   static const double donutRadius = 56;
   static const double donutTouchedRadius = 66;
