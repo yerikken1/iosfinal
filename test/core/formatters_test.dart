@@ -1,55 +1,47 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket/core/constants/app_constants.dart';
 import 'package:pocket/core/utils/formatters.dart';
 
 void main() {
-  const symbol = AppConstants.currencySymbol;
-  const space = '\u00A0';
-
   group('formatMoney', () {
-    test('puts the currency symbol after the amount', () {
-      expect(formatMoney(500), '500$space$symbol');
-      expect(formatMoney(0), '0$space$symbol');
+    test('groups thousands and drops a zero fraction', () {
+      expect(formatMoney(1234567), '1 234 567 ₸');
+      expect(formatMoney(0), '0 ₸');
     });
 
-    test('groups thousands with spaces', () {
-      expect(formatMoney(999), '999$space$symbol');
-      expect(formatMoney(18400), '18${space}400$space$symbol');
-      expect(formatMoney(1234567), '1${space}234${space}567$space$symbol');
+    test('shows a decimal comma only when needed', () {
+      expect(formatMoney(1234.5), '1 234,50 ₸');
     });
 
-    test('shows a comma fraction only when there is one', () {
-      expect(formatMoney(1234.5), '1${space}234,50$space$symbol');
-      expect(formatMoney(86.4), '86,40$space$symbol');
-      expect(formatMoney(86), '86$space$symbol');
-    });
-
-    test('puts the minus sign first', () {
-      expect(formatMoney(-2500), '-2${space}500$space$symbol');
+    test('uses the symbol of the given currency', () {
+      expect(formatMoney(40, currency: 'USD'), '40 \$');
+      expect(formatMoney(40, currency: 'XYZ'), '40 XYZ');
     });
   });
 
-  group('formatSignedMoney', () {
-    test('prefixes income with a plus', () {
-      expect(
-        formatSignedMoney(650000, isIncome: true),
-        '+650${space}000$space$symbol',
-      );
-    });
-
-    test('prefixes expenses with a minus', () {
-      expect(
-        formatSignedMoney(2500, isIncome: false),
-        '-2${space}500$space$symbol',
-      );
-    });
+  test('formatTotals joins one amount per currency', () {
+    expect(formatTotals({'KZT': 5000, 'USD': 40}), '5 000 ₸ · 40 \$');
+    expect(formatTotals({}), '0 ₸');
   });
 
-  group('formatDate', () {
-    test('uses day, Kazakh month name and year', () {
-      expect(formatDate(DateTime(2026, 10, 9)), '9 қазан 2026');
-      expect(formatDate(DateTime(2025, 1, 31)), '31 қаңтар 2025');
-      expect(formatDate(DateTime(2024, 12, 1)), '1 желтоқсан 2024');
-    });
+  test('formatPercent uses a decimal comma and drops a zero fraction', () {
+    expect(formatPercent(33.333), '33,3%');
+    expect(formatPercent(50), '50%');
+  });
+
+  test('formatDate and formatMonthYear use Kazakh month names', () {
+    expect(formatDate(DateTime(2026, 10, 9)), '9 қазан 2026');
+    expect(formatMonthYear(DateTime(2026, 10)), 'Қазан 2026');
+    expect(formatMonthShort(DateTime(2026, 10)), 'қаз');
+  });
+
+  test('parseAmount accepts commas, dots and spaces', () {
+    expect(parseAmount('12 500,50'), 12500.5);
+    expect(parseAmount('3.5'), 3.5);
+    expect(parseAmount('abc'), isNull);
+    expect(parseAmount(''), isNull);
+  });
+
+  test('generateId returns a different id each time', () {
+    expect({for (var i = 0; i < 100; i++) generateId()}.length, 100);
   });
 }

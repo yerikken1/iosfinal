@@ -1,11 +1,11 @@
-/// App-wide constants that are not spacing or colors.
+/// App-wide constants that are not spacing, colors or text.
 abstract final class AppConstants {
   static const String appName = 'Pocket';
 
-  /// Change the currency for the whole app here.
-  static const String currencySymbol = '₸';
+  /// Currency preselected for every new card.
+  static const String defaultCurrency = 'KZT';
 
-  /// Width at which the detail screen switches to two columns.
+  /// Width at which screens switch to a wider layout.
   static const double tabletBreakpoint = 600;
 
   /// Content never grows wider than this on large screens.
@@ -14,17 +14,24 @@ abstract final class AppConstants {
   static const double cardRadius = 16;
   static const double cardElevation = 1;
 
-  static const double avatarSize = 48;
   static const double tileIconSize = 44;
-  static const double statIconSize = 36;
+  static const double swatchSize = 40;
   static const double emptyStateIconSize = 56;
 
-  static const double paymentCardWidth = 250;
-  static const double paymentCardHeight = 150;
+  static const double bankCardHeight = 132;
+  static const double donutHeight = 260;
+  static const double donutRadius = 56;
+  static const double donutTouchedRadius = 66;
+  static const double donutCenterSpace = 64;
+  static const double barChartHeight = 190;
 
-  static const double bannerHeight = 200;
-  static const double bannerIconSize = 96;
-  static const double bannerIconBorder = 4;
+  /// How many months the per-card bar chart shows.
+  static const int barChartMonths = 6;
 
-  static const double progressBarHeight = 10;
+  /// Bottom padding that keeps the last list item clear of the floating button.
+  static const double fabClearance = 96;
+
+  static const int maxCardNameLength = 24;
+  static const int maxBankNameLength = 24;
+  static const int maxCategoryNameLength = 20;
 }
