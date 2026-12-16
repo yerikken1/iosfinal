@@ -84,13 +84,10 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
 
   double? get _rate => parseRate(_rateController.text);
 
-  bool get _rateUsable {
+  bool _isRateUsable(FinanceProvider finance) {
     final rate = _rate;
-    return rate != null &&
-        context.read<FinanceProvider>().isConversionValid(widget.card.id, rate);
+    return rate != null && finance.isConversionValid(widget.card.id, rate);
   }
-
-  bool get _canDelete => !_needsRate || _rateUsable;
 
   @override
   void dispose() {
@@ -98,9 +95,9 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
     super.dispose();
   }
 
-  Widget _rateSection(BankCard target) {
+  Widget _rateSection(BankCard target, FinanceProvider finance) {
     final rate = _rate;
-    final valid = _rateUsable;
+    final valid = _isRateUsable(finance);
     final converted = valid
         ? sumMoney(widget.expenses.map((e) => convertAmount(e.amount, rate!)))
         : null;
@@ -143,6 +140,9 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final finance = context.watch<FinanceProvider>();
+    final canDelete = !_needsRate || _isRateUsable(finance);
+
     return AlertDialog(
       title: const Text(AppStrings.deleteCardTitle),
       content: SingleChildScrollView(
@@ -195,7 +195,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
                   _rateController.clear();
                 }),
               ),
-            if (_needsRate) _rateSection(_target!),
+            if (_needsRate) _rateSection(_target!, finance),
           ],
         ),
       ),
@@ -205,7 +205,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
           child: const Text(AppStrings.cancel),
         ),
         FilledButton(
-          onPressed: _canDelete
+          onPressed: canDelete
               ? () => Navigator.pop(
                   context,
                   _DeleteChoice(

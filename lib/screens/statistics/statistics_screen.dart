@@ -133,8 +133,6 @@ class _Dashboard extends StatelessWidget {
       );
     }
 
-    final stats = context.read<StatsController>();
-    final finance = context.read<FinanceProvider>();
     final isFiltered = summary.shares.any((s) => !s.isSelected);
 
     final chart = Card(
@@ -158,10 +156,10 @@ class _Dashboard extends StatelessWidget {
     final list = CategorySelectionList(
       shares: summary.shares,
       currency: currency,
-      onToggle: stats.toggleCategory,
-      onSelectAll: stats.selectAllCategories,
-      onClear: () => stats.clearCategories(
-        finance.categories.map((category) => category.id),
+      onToggle: (id) => context.read<StatsController>().toggleCategory(id),
+      onSelectAll: () => context.read<StatsController>().selectAllCategories(),
+      onClear: () => context.read<StatsController>().clearCategories(
+        context.read<FinanceProvider>().categories.map((c) => c.id),
       ),
     );
 
