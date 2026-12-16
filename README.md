@@ -1,75 +1,78 @@
 # Pocket
 
-A personal finance and expense tracker built with Flutter, with a Kazakh-language interface and sample data. This is Milestone 1: two screens with local interactivity, no backend and no persistence. The full specification is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+Мобильное приложение для учёта личных расходов на Flutter. Расходы записываются по банковским картам и категориям, хранятся на устройстве и собираются в месячную статистику. Курсы валют загружаются из интернета по REST API. Интерфейс на казахском языке.
 
-| Home | Detail (phone) |
+## Скриншоты
+
+| Карты | Расходы | Статистика |
+|---|---|---|
+| <img src="docs/screenshots/cards.png" width="260" alt="Список карт"> | <img src="docs/screenshots/expenses.png" width="260" alt="Список расходов"> | <img src="docs/screenshots/statistics.png" width="260" alt="Статистика по категориям"> |
+
+| Курсы валют | Нет интернета | Настройки, тёмная тема |
+|---|---|---|
+| <img src="docs/screenshots/rates.png" width="260" alt="Курсы валют"> | <img src="docs/screenshots/rates_error.png" width="260" alt="Экран ошибки с кнопкой Retry"> | <img src="docs/screenshots/settings_dark.png" width="260" alt="Настройки в тёмной теме"> |
+
+## Возможности
+
+- **Карты**: добавление, редактирование, удаление (расходы можно перенести на другую карту), экран карты с графиком за 6 месяцев.
+- **Расходы**: добавление и редактирование, фильтры по карте, категории и датам. Количество расходов показано бейджем на вкладке.
+- **Статистика**: круговая диаграмма по категориям за месяц, фильтр по карте.
+- **Курсы валют**: курсы к тенге из облачного API, состояния загрузки, успеха и ошибки с кнопкой Retry, Pull-to-Refresh.
+- **Настройки**: светлая, тёмная или системная тема, свои категории.
+- **Офлайн**: карты, расходы, категории и тема хранятся локально и восстанавливаются после полного перезапуска приложения.
+
+## Зависимости
+
+| Пакет | Для чего |
 |---|---|
-| <img src="docs/screenshots/home_full.png" width="300"> | <img src="docs/screenshots/detail.png" width="300"> |
+| [provider](https://pub.dev/packages/provider) | глобальное состояние на `ChangeNotifier` |
+| [http](https://pub.dev/packages/http) | HTTP-запросы к REST API |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) | хранение данных и темы на устройстве |
+| [fl_chart](https://pub.dev/packages/fl_chart) | круговая и столбчатая диаграммы |
+| flutter_test, flutter_lints (dev) | тесты и статический анализ |
 
-Detail at 1024×768, where the two cards sit side by side:
+Курсы валют: [Rates By Exchange Rate API](https://www.exchangerate-api.com), бесплатный endpoint `https://open.er-api.com/v6/latest/USD`, ключ не нужен.
 
-<img src="docs/screenshots/detail_wide.png" width="640">
+## Структура проекта
 
-## What it does
+```
+lib/
+├── main.dart      загрузка сохранённых данных и runApp()
+├── app.dart       MultiProvider, MaterialApp, темы
+├── core/          константы, строки, тема, форматирование
+├── models/        BankCard, Expense, ExpenseCategory, ExchangeRate
+├── providers/     FinanceProvider, StatsController, ThemeController, RatesProvider
+├── services/      LocalStore, ExchangeRateService, AnalyticsService
+├── screens/       cards/, expenses/, statistics/, rates/, settings/, shell/
+└── widgets/       cards/, expenses/, statistics/, rates/, shared/
+```
 
-- **Home** shows a greeting, the total balance with this month's income and expenses, a horizontally scrolling row of payment cards, and the transaction list.
-- **Type toggle**: `Барлығы` / `Шығыстар` / `Кірістер` (all / expenses / income) filters the list immediately. A `Таңдаулылар` (favorites) chip narrows it to starred transactions, and an empty state appears when nothing matches.
-- **Favorites**: tapping a star switches it between outline and filled. The star on the detail screen and the star on the home list always agree.
-- **Detail** shows a category-colored banner with the category icon overlapping its bottom edge, the amount, tags, a details card and a budget progress card.
+## Где реализованы требования
 
-## Running it
+| Требование | Файл |
+|---|---|
+| Навигация между экранами (`Navigator`) | `lib/screens/shell/app_shell.dart`, `lib/screens/cards/cards_screen.dart` |
+| Hero-анимация карты | `lib/screens/cards/cards_screen.dart` → `lib/screens/cards/card_detail_screen.dart` |
+| Pull-to-Refresh | `lib/widgets/rates/rates_list.dart` |
+| Provider, `notifyListeners()`, иммутабельные списки | `lib/providers/finance_provider.dart` |
+| Синхронизация экранов, бейдж | `lib/widgets/shared/expenses_badge.dart` |
+| HTTP-запрос, `try/catch`, `SocketException` | `lib/services/exchange_rate_service.dart` |
+| `fromJson` с `(x as num).toDouble()` | `lib/models/exchange_rate.dart` |
+| Loading → Success → Error + Retry | `lib/providers/rates_provider.dart`, `lib/screens/rates/rates_screen.dart` |
+| Кеширование через `jsonEncode` | `lib/services/local_store.dart` |
+| Тема загружается до `runApp()` | `lib/main.dart`, `lib/providers/theme_controller.dart` |
+
+## Запуск
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Checks:
+Проверки:
 
 ```bash
 flutter analyze
 flutter test
 dart format --set-exit-if-changed .
 ```
-
-## Where each requirement is met
-
-| Requirement | Where |
-|---|---|
-| Feed screen with `Column`, `Row`, `Card` | `HomeScreen` is a scrollable `Column`; `BalanceCard`, `TransactionTile` and the payment cards are `Card`s laid out with `Row`s |
-| `Expanded` | Two `Expanded` halves in `BalanceCard`; the title column in `TransactionTile`; the two columns of the wide detail layout |
-| `Stack` overlay banner | `DetailBanner`: a `Stack` with `Positioned` back and favorite buttons, and a category icon placed half on the banner and half on the content below |
-| Tags | `TagWrap`: a `Wrap` of chips that moves to a second line on narrow screens |
-| Responsive layout | `TransactionDetailScreen` uses `LayoutBuilder`: one `Column` under 600 px, a `Row` of two `Expanded` cards from 600 px up |
-| `StatefulWidget` + `setState()` | `HomeScreen` (filter, favorites-only, favorite ids) and `TransactionDetailScreen` (its own star) |
-| Navigation | `Navigator.push` with `MaterialPageRoute` in `HomeScreen` |
-
-### How favorites stay in sync
-
-`HomeScreen` owns the set of favorite ids. It passes `isFavorite` and an `onToggleFavorite` callback to each tile and to the detail screen. The detail screen keeps a local `_isFavorite` so its star changes instantly, then calls the callback so the home screen updates its own state. No state library is used, only `setState()`.
-
-## Project structure
-
-```
-lib/
-├── main.dart                  runApp only
-├── app.dart                   MaterialApp, theme, home
-├── core/
-│   ├── constants/             currency symbol, breakpoints, spacing scale
-│   ├── theme/                 colors, text styles, Material 3 theme
-│   └── utils/formatters.dart  formatMoney(), formatDate()
-├── data/
-│   ├── models/                Transaction, Category, PaymentCard
-│   └── mock/mock_data.dart    12 transactions, 5 categories, 3 cards
-└── features/
-    ├── home/                  HomeScreen and its widgets
-    └── transaction_detail/    TransactionDetailScreen and its widgets
-```
-
-The app is localized for Kazakhstan: Kazakh text, tenge amounts formatted as `1 234,50 ₸`, and dates as `9 қазан 2026`. The currency symbol is a single constant, `AppConstants.currencySymbol`. The app uses the Flutter SDK only, with no third-party packages.
-
-## Tests
-
-- `test/core/formatters_test.dart`: unit tests for the money and date formatters.
-- `test/features/home/home_screen_test.dart`: filtering, star toggling, navigation, favorite sync between screens, the favorites-only chip, and no overflow at 360 and 1024 px.
-- `test/features/transaction_detail/transaction_detail_screen_test.dart`: no overflow at 360×800 for every transaction, one column on a phone, two columns at 1024×768, and the star callback.
