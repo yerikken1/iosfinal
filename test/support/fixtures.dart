@@ -67,3 +67,8 @@ class SpecExample {
     );
   }
 }
+
+/// A successful answer of the exchange rate API, with round numbers.
+const String ratesResponseBody =
+    '{"result":"success","base_code":"USD","rates":{"USD":1,"EUR":0.8,'
+    '"RUB":80,"CNY":6,"GBP":0.75,"TRY":48,"KGS":96,"KZT":480}}';
