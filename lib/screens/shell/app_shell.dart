@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../providers/rates_provider.dart';
+import '../../widgets/shared/expenses_badge.dart';
 import '../rates/rates_screen.dart';
 import '../cards/cards_screen.dart';
 import '../expenses/expenses_screen.dart';
@@ -57,8 +58,8 @@ class _AppShellState extends State<AppShell> {
             label: AppStrings.tabCards,
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
+            icon: ExpensesBadge(child: Icon(Icons.receipt_long_outlined)),
+            selectedIcon: ExpensesBadge(child: Icon(Icons.receipt_long)),
             label: AppStrings.tabExpenses,
           ),
           NavigationDestination(
