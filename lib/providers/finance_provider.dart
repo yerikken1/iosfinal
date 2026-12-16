@@ -14,6 +14,10 @@ import '../services/local_store.dart';
 ///
 /// Every change is saved to the device and announced to all listeners, so
 /// card screens, the expense list and the statistics always agree.
+///
+/// Lists are never changed in place: every change builds a new list and
+/// assigns it. Code that still holds the old list keeps a consistent
+/// snapshot, and comparing old and new state by reference stays reliable.
 class FinanceProvider extends ChangeNotifier {
   FinanceProvider(this._store) {
     _cards = List.of(_store.loadCards());
@@ -95,7 +99,7 @@ class FinanceProvider extends ChangeNotifier {
       currency: currency,
       createdAt: DateTime.now(),
     );
-    _cards.add(card);
+    _cards = [..._cards, card];
     _saveCards();
     return card;
   }
@@ -107,15 +111,14 @@ class FinanceProvider extends ChangeNotifier {
   /// Saves [card]; returns false and changes nothing when the card is unknown
   /// or its currency would change although it already has expenses.
   bool updateCard(BankCard card) {
-    final index = _cards.indexWhere((c) => c.id == card.id);
-    if (index == -1) {
+    final current = cardById(card.id);
+    if (current == null) {
       return false;
     }
-    if (_cards[index].currency != card.currency &&
-        !canChangeCurrency(card.id)) {
+    if (current.currency != card.currency && !canChangeCurrency(card.id)) {
       return false;
     }
-    _cards[index] = card;
+    _cards = [for (final c in _cards) c.id == card.id ? card : c];
     _saveCards();
     return true;
   }
@@ -151,9 +154,9 @@ class FinanceProvider extends ChangeNotifier {
       }
     }
 
-    _cards.removeWhere((c) => c.id == cardId);
+    _cards = _cards.where((c) => c.id != cardId).toList();
     if (moveToCardId == null) {
-      _expenses.removeWhere((e) => e.cardId == cardId);
+      _expenses = _expenses.where((e) => e.cardId != cardId).toList();
     } else {
       _expenses = [
         for (final e in _expenses)
@@ -184,7 +187,7 @@ class FinanceProvider extends ChangeNotifier {
       iconKey: iconKey,
       createdAt: DateTime.now(),
     );
-    _categories.add(category);
+    _categories = [..._categories, category];
     unawaited(_store.saveCategories(_categories));
     notifyListeners();
     return category;
@@ -195,7 +198,7 @@ class FinanceProvider extends ChangeNotifier {
     if (isCategoryInUse(categoryId)) {
       return false;
     }
-    _categories.removeWhere((c) => c.id == categoryId);
+    _categories = _categories.where((c) => c.id != categoryId).toList();
     unawaited(_store.saveCategories(_categories));
     notifyListeners();
     return true;
@@ -218,22 +221,21 @@ class FinanceProvider extends ChangeNotifier {
       date: date,
       notes: notes,
     );
-    _expenses.add(expense);
+    _expenses = [..._expenses, expense];
     _saveExpenses();
     return expense;
   }
 
   void updateExpense(Expense expense) {
-    final index = _expenses.indexWhere((e) => e.id == expense.id);
-    if (index == -1) {
+    if (!_expenses.any((e) => e.id == expense.id)) {
       return;
     }
-    _expenses[index] = expense;
+    _expenses = [for (final e in _expenses) e.id == expense.id ? expense : e];
     _saveExpenses();
   }
 
   void deleteExpense(String expenseId) {
-    _expenses.removeWhere((e) => e.id == expenseId);
+    _expenses = _expenses.where((e) => e.id != expenseId).toList();
     _saveExpenses();
   }
 
@@ -243,7 +245,7 @@ class FinanceProvider extends ChangeNotifier {
   }
 
   void _saveExpenses() {
-    _expenses.sort(_newestFirst);
+    _expenses = [..._expenses]..sort(_newestFirst);
     unawaited(_store.saveExpenses(_expenses));
     notifyListeners();
   }
