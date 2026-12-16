@@ -111,11 +111,14 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
             AppConstants.fabClearance,
           ),
           children: [
-            BankCardView(
-              card: card,
-              caption:
-                  '${AppStrings.monthExpenses} · ${formatMonthYear(_month)}',
-              amount: formatMoney(summary.fullTotal, currency: card.currency),
+            Hero(
+              tag: 'bank-card-${card.id}',
+              child: BankCardView(
+                card: card,
+                caption:
+                    '${AppStrings.monthExpenses} · ${formatMonthYear(_month)}',
+                amount: formatMoney(summary.fullTotal, currency: card.currency),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             MonthSwitcher(

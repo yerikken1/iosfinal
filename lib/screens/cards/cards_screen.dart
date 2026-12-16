@@ -142,26 +142,29 @@ class _CardItem extends StatelessWidget {
 
     return GestureDetector(
       onTap: onOpen,
-      child: BankCardView(
-        card: card,
-        caption: AppStrings.thisMonth,
-        amount: formatMoney(monthTotal, currency: card.currency),
-        trailing: PopupMenuButton<_CardAction>(
-          iconColor: AppColors.white,
-          onSelected: (action) => switch (action) {
-            _CardAction.edit => onEdit(),
-            _CardAction.delete => deleteCardWithConfirm(context, card),
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(
-              value: _CardAction.edit,
-              child: Text(AppStrings.edit),
-            ),
-            PopupMenuItem(
-              value: _CardAction.delete,
-              child: Text(AppStrings.delete),
-            ),
-          ],
+      child: Hero(
+        tag: 'bank-card-${card.id}',
+        child: BankCardView(
+          card: card,
+          caption: AppStrings.thisMonth,
+          amount: formatMoney(monthTotal, currency: card.currency),
+          trailing: PopupMenuButton<_CardAction>(
+            iconColor: AppColors.white,
+            onSelected: (action) => switch (action) {
+              _CardAction.edit => onEdit(),
+              _CardAction.delete => deleteCardWithConfirm(context, card),
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _CardAction.edit,
+                child: Text(AppStrings.edit),
+              ),
+              PopupMenuItem(
+                value: _CardAction.delete,
+                child: Text(AppStrings.delete),
+              ),
+            ],
+          ),
         ),
       ),
     );
