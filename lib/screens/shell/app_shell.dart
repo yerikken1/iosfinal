@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../providers/rates_provider.dart';
+import '../rates/rates_screen.dart';
 import '../cards/cards_screen.dart';
 import '../expenses/expenses_screen.dart';
 import '../settings/settings_screen.dart';
@@ -17,23 +20,36 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  static const int _ratesTab = 3;
+
   int _index = 0;
+
+  void _select(int index) {
+    // The rates are downloaded when their tab is opened for the first time.
+    if (index == _ratesTab) {
+      context.read<RatesProvider>().loadIfNeeded();
+    }
+    setState(() => _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [
-          CardsScreen(),
-          ExpensesScreen(),
-          StatisticsScreen(),
-          SettingsScreen(),
+        children: [
+          const CardsScreen(),
+          const ExpensesScreen(),
+          const StatisticsScreen(),
+          // Built only while open: its loading spinner must not run unseen.
+          // Nothing is lost, the rates live in RatesProvider.
+          if (_index == _ratesTab) const RatesScreen() else const SizedBox(),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        onDestinationSelected: _select,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.credit_card_outlined),
@@ -49,6 +65,10 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
             label: AppStrings.tabStatistics,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.currency_exchange),
+            label: AppStrings.tabRates,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

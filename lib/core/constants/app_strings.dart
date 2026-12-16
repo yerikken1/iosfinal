@@ -11,7 +11,27 @@ abstract final class AppStrings {
   static const String tabCards = 'Карталар';
   static const String tabExpenses = 'Шығыстар';
   static const String tabStatistics = 'Статистика';
+  static const String tabRates = 'Бағамдар';
   static const String tabSettings = 'Баптаулар';
+
+  static const String retry = 'Қайталау';
+  static const String ratesNoInternet = 'Интернет байланысы жоқ';
+  static const String ratesTimeout = 'Сервер тым ұзақ жауап бермеді';
+  static const String ratesServerError = 'Бағамдарды жүктеу мүмкін болмады';
+  static const String ratesErrorHint = 'Байланысты тексеріп, қайталап көріңіз.';
+  static const String ratesSource =
+      'Rates By Exchange Rate API · exchangerate-api.com';
+
+  static String currencyName(String code) => switch (code) {
+    'USD' => 'АҚШ доллары',
+    'EUR' => 'Еуро',
+    'RUB' => 'Ресей рублі',
+    'CNY' => 'Қытай юані',
+    'GBP' => 'Британ фунты',
+    'TRY' => 'Түрік лирасы',
+    'KGS' => 'Қырғыз сомы',
+    _ => code,
+  };
 
   static const String addCard = 'Карта қосу';
   static const String editCard = 'Картаны өңдеу';
