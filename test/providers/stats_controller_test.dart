@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket/data/models/default_categories.dart';
-import 'package:pocket/data/storage/local_store.dart';
+import 'package:pocket/models/default_categories.dart';
 import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/providers/stats_controller.dart';
+import 'package:pocket/services/local_store.dart';
 
 import '../support/fixtures.dart';
 

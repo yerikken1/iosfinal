@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/app_constants.dart';
-import '../data/storage/local_store.dart';
 import '../services/analytics_service.dart';
+import '../services/local_store.dart';
 import 'finance_provider.dart';
 
 /// The statistics screen's choices: month, card filter and chart categories.

@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_constants.dart';
 import 'package:pocket/core/constants/app_strings.dart';
-import 'package:pocket/data/models/default_categories.dart';
-import 'package:pocket/features/cards/card_detail_screen.dart';
-import 'package:pocket/features/cards/widgets/monthly_bar_chart.dart';
+import 'package:pocket/models/default_categories.dart';
 import 'package:pocket/providers/finance_provider.dart';
+import 'package:pocket/screens/cards/card_detail_screen.dart';
+import 'package:pocket/widgets/cards/monthly_bar_chart.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_app.dart';

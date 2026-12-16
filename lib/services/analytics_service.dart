@@ -1,6 +1,6 @@
 import '../core/utils/formatters.dart';
-import '../data/models/expense.dart';
-import '../data/models/expense_category.dart';
+import '../models/expense.dart';
+import '../models/expense_category.dart';
 
 /// How much one category contributes to the chart.
 class CategoryShare {

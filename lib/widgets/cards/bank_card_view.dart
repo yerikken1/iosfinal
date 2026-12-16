@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../models/bank_card.dart';
+
+/// A card drawn as a gradient tile with its name, bank and a caption line.
+class BankCardView extends StatelessWidget {
+  const BankCardView({
+    super.key,
+    required this.card,
+    required this.caption,
+    required this.amount,
+    this.trailing,
+  });
+
+  final BankCard card;
+
+  /// Small text above the amount, e.g. which period it covers.
+  final String caption;
+  final String amount;
+
+  /// Optional widget in the top-right corner, such as a menu button.
+  final Widget? trailing;
+
+  static Color _darken(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    return hsl.withLightness((hsl.lightness - 0.2).clamp(0.0, 1.0)).toColor();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppConstants.bankCardHeight,
+      child: Card(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [card.color, _darken(card.color)],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            card.cardName,
+                            style: AppTextStyles.onCardTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (card.bankName.isNotEmpty)
+                            Text(
+                              card.bankName,
+                              style: AppTextStyles.onCardCaption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Text(card.currency, style: AppTextStyles.onCardCaption),
+                    ?trailing,
+                  ],
+                ),
+                const Spacer(),
+                Text(caption, style: AppTextStyles.onCardCaption),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(amount, style: AppTextStyles.onCardAmount),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

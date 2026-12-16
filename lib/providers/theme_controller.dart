@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/storage/local_store.dart';
+import '../services/local_store.dart';
 
 /// Holds the chosen light, dark or system theme and remembers it.
 class ThemeController extends ChangeNotifier {

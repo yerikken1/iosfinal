@@ -1,8 +1,8 @@
-import 'package:pocket/data/models/bank_card.dart';
-import 'package:pocket/data/models/default_categories.dart';
-import 'package:pocket/data/models/expense.dart';
-import 'package:pocket/data/storage/local_store.dart';
+import 'package:pocket/models/bank_card.dart';
+import 'package:pocket/models/default_categories.dart';
+import 'package:pocket/models/expense.dart';
 import 'package:pocket/providers/finance_provider.dart';
+import 'package:pocket/services/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A store backed by in-memory preferences that start with [initial].

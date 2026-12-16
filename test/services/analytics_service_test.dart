@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket/data/models/default_categories.dart';
-import 'package:pocket/data/models/expense.dart';
+import 'package:pocket/models/default_categories.dart';
+import 'package:pocket/models/expense.dart';
 import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/services/analytics_service.dart';
 

@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'data/storage/local_store.dart';
-import 'features/shell/app_shell.dart';
 import 'providers/finance_provider.dart';
 import 'providers/stats_controller.dart';
 import 'providers/theme_controller.dart';
+import 'screens/shell/app_shell.dart';
+import 'services/local_store.dart';
 
 /// The root widget: provides the shared state, the themes and the shell.
 class PocketApp extends StatelessWidget {

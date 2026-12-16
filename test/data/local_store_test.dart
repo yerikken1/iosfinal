@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket/data/models/bank_card.dart';
-import 'package:pocket/data/models/expense.dart';
+import 'package:pocket/models/bank_card.dart';
+import 'package:pocket/models/expense.dart';
 
 import '../support/fixtures.dart';
 

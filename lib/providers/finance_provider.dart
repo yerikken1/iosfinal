@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/utils/formatters.dart';
-import '../data/models/bank_card.dart';
-import '../data/models/default_categories.dart';
-import '../data/models/expense.dart';
-import '../data/models/expense_category.dart';
-import '../data/storage/local_store.dart';
+import '../models/bank_card.dart';
+import '../models/default_categories.dart';
+import '../models/expense.dart';
+import '../models/expense_category.dart';
+import '../services/local_store.dart';
 
 /// The single source of truth for cards, categories and expenses.
 ///

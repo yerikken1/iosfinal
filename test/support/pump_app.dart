@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/app.dart';
-import 'package:pocket/data/storage/local_store.dart';
+import 'package:pocket/services/local_store.dart';
 
 /// Pumps the whole app on a screen of [size] logical pixels.
 Future<void> pumpApp(

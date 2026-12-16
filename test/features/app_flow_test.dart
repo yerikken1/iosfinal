@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_strings.dart';
 import 'package:pocket/core/utils/formatters.dart';
-import 'package:pocket/data/models/bank_card.dart';
-import 'package:pocket/data/models/expense.dart';
-import 'package:pocket/data/models/default_categories.dart';
+import 'package:pocket/models/bank_card.dart';
+import 'package:pocket/models/default_categories.dart';
+import 'package:pocket/models/expense.dart';
 import 'package:pocket/providers/finance_provider.dart';
-import 'package:pocket/features/statistics/widgets/category_selection_list.dart';
+import 'package:pocket/widgets/statistics/category_selection_list.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_app.dart';
