@@ -51,6 +51,16 @@ abstract final class AppStrings {
     'Удалить доход «$title»?',
     'Delete the income “$title”?',
   );
+  static String get balance => _pick('Баланс', 'Баланс', 'Balance');
+  static String get byCurrency =>
+      _pick('Валюта бойынша', 'По валютам', 'By currency');
+  static String get ratesMissing => _pick(
+    'Бағам әлі жүктелмеген, сомаларды есептеу мүмкін емес.',
+    'Курс ещё не загружен, пересчитать суммы нельзя.',
+    'No rate has been loaded yet, so amounts cannot be converted.',
+  );
+  static String ratesAsOf(String date) =>
+      '${_pick('Бағам күні', 'Курс на', 'Rates as of')}: $date';
   static String get tabStatistics =>
       _pick('Статистика', 'Статистика', 'Statistics');
   static String get tabRates => _pick('Бағамдар', 'Курсы', 'Rates');
@@ -113,8 +123,6 @@ abstract final class AppStrings {
     'Добавьте первую карту и начните записывать расходы.',
     'Add your first card and start recording expenses.',
   );
-  static String get thisMonth =>
-      _pick('Осы айда', 'В этом месяце', 'This month');
   static String get allTime =>
       _pick('Барлық уақыт', 'За всё время', 'All time');
   static String get monthTotalAllCards => _pick(
@@ -260,8 +268,6 @@ abstract final class AppStrings {
       _pick('Санаттар бойынша', 'По категориям', 'By category');
   static String get lastMonths =>
       _pick('Соңғы 6 ай', 'Последние 6 месяцев', 'Last 6 months');
-  static String get monthExpenses =>
-      _pick('Айдағы шығыс', 'Расходы за месяц', 'Month spending');
 
   static String get settings => _pick('Баптаулар', 'Настройки', 'Settings');
   static String get theme => _pick('Тақырып', 'Тема', 'Theme');

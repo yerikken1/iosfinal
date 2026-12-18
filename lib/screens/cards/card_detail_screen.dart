@@ -5,13 +5,15 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/currencies.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/utils/formatters.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
+import '../../providers/rates_provider.dart';
 import '../../routing/app_routes.dart';
 import '../../services/analytics_service.dart';
-import '../../widgets/cards/bank_card_view.dart';
+import '../../widgets/cards/balance_card_view.dart';
+import '../../widgets/cards/balance_panel.dart';
 import '../../widgets/cards/card_category_breakdown.dart';
 import '../../widgets/cards/delete_card_dialog.dart';
 import '../../widgets/cards/monthly_bar_chart.dart';
@@ -19,9 +21,10 @@ import '../../widgets/expenses/expense_actions.dart';
 import '../../widgets/shared/content_width.dart';
 import '../../widgets/shared/expense_tile.dart';
 import '../../widgets/shared/month_switcher.dart';
+import '../../widgets/shared/rates_needed.dart';
 import 'card_form_screen.dart';
 
-/// One card's month total, category breakdown, monthly chart and history.
+/// One card's balance, month breakdown, monthly chart and history.
 ///
 /// Everything is read from the central expense list and filtered by this
 /// card's id, so it only ever shows this card's expenses.
@@ -75,18 +78,28 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       return const Scaffold();
     }
 
-    final expenses = finance.expensesForCard(card.id);
+    final rates = context.watch<RatesProvider>();
+    // The charts are in the card's currency; null while a rate is missing.
+    final expenses = rates.converter.convertAll(
+      finance.expensesForCard(card.id),
+      card.currency,
+      finance.currencyOf,
+    );
     final history = finance.entriesForCard(card.id);
-    final summary = AnalyticsService.summarize(
-      expenses: expenses,
-      categories: finance.categories,
-      month: _month,
-    );
-    final totals = AnalyticsService.monthlyTotals(
-      expenses: expenses,
-      endMonth: _month,
-      months: AppConstants.barChartMonths,
-    );
+    final summary = expenses == null
+        ? null
+        : AnalyticsService.summarize(
+            expenses: expenses,
+            categories: finance.categories,
+            month: _month,
+          );
+    final totals = expenses == null
+        ? null
+        : AnalyticsService.monthlyTotals(
+            expenses: expenses,
+            endMonth: _month,
+            months: AppConstants.barChartMonths,
+          );
 
     return Scaffold(
       appBar: AppBar(
@@ -131,12 +144,15 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
           children: [
             Hero(
               tag: 'bank-card-${card.id}',
-              child: BankCardView(
-                card: card,
-                caption:
-                    '${AppStrings.monthExpenses} · ${formatMonthYear(_month)}',
-                amount: formatMoney(summary.fullTotal, currency: card.currency),
-              ),
+              child: BalanceCardView(card: card),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            BalancePanel(
+              records: history,
+              currencies: Currency.withAccountCodes(card.currency),
+              currencyOf: finance.currencyOf,
+              converter: rates.converter,
+              ratesDate: rates.ratesDate,
             ),
             const SizedBox(height: AppSpacing.md),
             MonthSwitcher(
@@ -147,15 +163,19 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
             const SizedBox(height: AppSpacing.md),
             Text(AppStrings.breakdown, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),
-            CardCategoryBreakdown(summary: summary, currency: card.currency),
-            const SizedBox(height: AppSpacing.xl),
-            Text(AppStrings.lastMonths, style: AppTextStyles.sectionTitle),
-            const SizedBox(height: AppSpacing.md),
-            MonthlyBarChart(
-              totals: totals,
-              currency: card.currency,
-              color: card.color,
-            ),
+            if (summary == null || totals == null)
+              const RatesNeeded()
+            else ...[
+              CardCategoryBreakdown(summary: summary, currency: card.currency),
+              const SizedBox(height: AppSpacing.xl),
+              Text(AppStrings.lastMonths, style: AppTextStyles.sectionTitle),
+              const SizedBox(height: AppSpacing.md),
+              MonthlyBarChart(
+                totals: totals,
+                currency: card.currency,
+                color: card.color,
+              ),
+            ],
             const SizedBox(height: AppSpacing.xl),
             Text(AppStrings.history, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),

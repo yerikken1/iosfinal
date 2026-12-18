@@ -15,6 +15,7 @@ class BankCardView extends StatelessWidget {
     required this.card,
     required this.caption,
     required this.amount,
+    this.detail,
     this.trailing,
   });
 
@@ -23,6 +24,9 @@ class BankCardView extends StatelessWidget {
   /// Small text above the amount, e.g. which period it covers.
   final String caption;
   final String amount;
+
+  /// Optional small line under the amount.
+  final String? detail;
 
   /// Optional widget in the top-right corner, such as a menu button.
   final Widget? trailing;
@@ -117,6 +121,12 @@ class BankCardView extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(amount, style: AppTextStyles.onCardAmount),
         ),
+        if (detail != null)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(detail!, style: AppTextStyles.onCardCaption),
+          ),
       ],
     );
   }

@@ -10,7 +10,7 @@ import '../../core/utils/formatters.dart';
 import '../../models/bank_card.dart';
 import '../../providers/finance_provider.dart';
 import '../../services/analytics_service.dart';
-import '../../widgets/cards/bank_card_view.dart';
+import '../../widgets/cards/balance_card_view.dart';
 import '../../widgets/cards/delete_card_dialog.dart';
 import '../../widgets/shared/content_width.dart';
 import '../../widgets/shared/empty_state.dart';
@@ -134,20 +134,12 @@ class _CardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final finance = context.watch<FinanceProvider>();
-    final monthTotal = AnalyticsService.monthTotal(
-      expenses: finance.expensesForCard(card.id),
-      month: DateTime.now(),
-    );
-
     return GestureDetector(
       onTap: onOpen,
       child: Hero(
         tag: 'bank-card-${card.id}',
-        child: BankCardView(
+        child: BalanceCardView(
           card: card,
-          caption: AppStrings.thisMonth,
-          amount: formatMoney(monthTotal, currency: card.currency),
           trailing: PopupMenuButton<_CardAction>(
             iconColor: AppColors.white,
             onSelected: (action) => switch (action) {

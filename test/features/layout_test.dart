@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_constants.dart';
 import 'package:pocket/core/constants/app_strings.dart';
@@ -44,6 +43,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CardDetailScreen), findsOneWidget);
+      // The charts are below the balance, so scroll down to them.
+      await tester.scrollUntilVisible(
+        find.byType(MonthlyBarChart),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.byType(MonthlyBarChart), findsOneWidget);
       expect(find.text('Тамақ'), findsWidgets);
       expect(find.text('Саяхат'), findsNothing);

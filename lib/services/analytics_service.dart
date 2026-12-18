@@ -1,3 +1,4 @@
+import '../core/constants/currencies.dart';
 import '../core/utils/formatters.dart';
 import '../models/expense.dart';
 import '../models/expense_category.dart';
@@ -168,8 +169,11 @@ abstract final class AnalyticsService {
         entered.putIfAbsent(currency, () => []).add(record.signedAmount);
       }
     }
+    // Always in the same order, whatever was entered last.
     return {
-      for (final entry in entered.entries) entry.key: sumMoney(entry.value),
+      for (final currency in Currency.all)
+        if (entered.containsKey(currency.code))
+          currency.code: sumMoney(entered[currency.code]!),
     };
   }
 
