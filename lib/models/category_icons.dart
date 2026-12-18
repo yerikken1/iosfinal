@@ -19,6 +19,9 @@ abstract final class CategoryIcons {
     'home': Icons.home,
     'pets': Icons.pets,
     'gift': Icons.card_giftcard,
+    'work': Icons.work,
+    'transfer': Icons.swap_horiz,
+    'savings': Icons.savings,
     fallbackKey: Icons.category,
   };
 

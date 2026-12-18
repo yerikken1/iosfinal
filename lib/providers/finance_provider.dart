@@ -6,11 +6,12 @@ import '../core/constants/app_constants.dart';
 import '../core/utils/formatters.dart';
 import '../models/bank_card.dart';
 import '../models/default_categories.dart';
+import '../models/entry_kind.dart';
 import '../models/expense.dart';
 import '../models/expense_category.dart';
 import '../services/local_store.dart';
 
-/// The single source of truth for cards, categories and expenses.
+/// The single source of truth for cards, categories, expenses and income.
 ///
 /// Every change is saved to the device and announced to all listeners, so
 /// card screens, the expense list and the statistics always agree.
@@ -28,7 +29,12 @@ class FinanceProvider extends ChangeNotifier {
       saved?.map(DefaultCategories.withCurrentColor) ??
           DefaultCategories.create(),
     );
-    if (saved == null) {
+    // Data saved before income existed has no income categories yet.
+    final needsIncome = !_categories.any((c) => c.kind == EntryKind.income);
+    if (needsIncome) {
+      _categories.addAll(DefaultCategories.createIncome());
+    }
+    if (saved == null || needsIncome) {
       unawaited(_store.saveCategories(_categories));
     }
   }
@@ -45,10 +51,31 @@ class FinanceProvider extends ChangeNotifier {
   late List<Expense> _expenses;
 
   List<BankCard> get cards => List.unmodifiable(_cards);
-  List<ExpenseCategory> get categories => List.unmodifiable(_categories);
+  /// The expense categories.
+  List<ExpenseCategory> get categories => categoriesOf(EntryKind.expense);
+
+  List<ExpenseCategory> get incomeCategories => categoriesOf(EntryKind.income);
+
+  List<ExpenseCategory> categoriesOf(EntryKind kind) =>
+      List.unmodifiable(_categories.where((c) => c.kind == kind));
+
+  /// Every expense and income of every card, newest first.
+  List<Expense> get entries => List.unmodifiable(_expenses);
 
   /// Every expense of every card, newest first.
-  List<Expense> get expenses => List.unmodifiable(_expenses);
+  List<Expense> get expenses => _entriesOf(EntryKind.expense);
+
+  /// Every income of every card, newest first.
+  List<Expense> get incomes => _entriesOf(EntryKind.income);
+
+  List<Expense> _entriesOf(EntryKind kind) =>
+      List.unmodifiable(_expenses.where((e) => e.kind == kind));
+
+  /// The currency a record's amount is in; null when its card is gone.
+  String? currencyOf(Expense entry) {
+    final card = cardById(entry.cardId);
+    return card == null ? null : entry.currency ?? card.currency;
+  }
 
   BankCard? cardById(String id) {
     for (final card in _cards) {
@@ -68,17 +95,21 @@ class FinanceProvider extends ChangeNotifier {
     return null;
   }
 
-  List<Expense> expensesForCard(String cardId) =>
+  List<Expense> entriesForCard(String cardId) =>
       _expenses.where((e) => e.cardId == cardId).toList();
+
+  List<Expense> expensesForCard(String cardId) => entriesForCard(
+    cardId,
+  ).where((e) => e.kind == EntryKind.expense).toList();
 
   bool isCategoryInUse(String categoryId) =>
       _expenses.any((e) => e.categoryId == categoryId);
 
-  /// Sums [expenses] per currency, using the currency of each expense's card.
+  /// Sums [expenses] per currency, using the currency of each record.
   Map<String, double> totalsByCurrency(Iterable<Expense> expenses) {
     final entered = <String, List<double>>{};
     for (final expense in expenses) {
-      final currency = cardById(expense.cardId)?.currency;
+      final currency = currencyOf(expense);
       if (currency != null) {
         entered.putIfAbsent(currency, () => []).add(expense.amount);
       }
@@ -108,8 +139,8 @@ class FinanceProvider extends ChangeNotifier {
   }
 
   /// Whether the currency of the card can be changed: only while it has no
-  /// expenses, because amounts are never converted behind the user's back.
-  bool canChangeCurrency(String cardId) => expensesForCard(cardId).isEmpty;
+  /// records, because older ones take their currency from the card.
+  bool canChangeCurrency(String cardId) => entriesForCard(cardId).isEmpty;
 
   /// Saves [card]; returns false and changes nothing when the card is unknown
   /// or its currency would change although it already has expenses.
@@ -126,21 +157,31 @@ class FinanceProvider extends ChangeNotifier {
     return true;
   }
 
-  /// Whether moving the expenses of [cardId] at [rate] keeps every converted
+  /// The records of [cardId] that are in the card's own currency; only these
+  /// are converted when they move to a card of another currency.
+  List<Expense> entriesInCardCurrency(String cardId) {
+    final currency = cardById(cardId)?.currency;
+    return entriesForCard(
+      cardId,
+    ).where((e) => currencyOf(e) == currency).toList();
+  }
+
+  /// Whether moving the records of [cardId] at [rate] keeps every converted
   /// amount above zero and within [AppConstants.maxAmount].
   bool isConversionValid(String cardId, double rate) {
-    return expensesForCard(cardId).every((expense) {
+    return entriesInCardCurrency(cardId).every((expense) {
       final converted = convertAmount(expense.amount, rate);
       return converted > 0 && converted <= AppConstants.maxAmount;
     });
   }
 
-  /// Deletes a card; its expenses are moved to [moveToCardId], or deleted
+  /// Deletes a card; its records are moved to [moveToCardId], or deleted
   /// with it when that is null.
   ///
-  /// When the target card has another currency the amounts are converted
-  /// with [rate] (units of the target currency per unit of this card's
-  /// currency). Throws [ArgumentError], changing nothing, when the target
+  /// When the target card has another currency, the amounts in this card's
+  /// currency are converted with [rate] (units of the target currency per unit
+  /// of this card's currency); amounts in other currencies stay as they are.
+  /// Throws [ArgumentError], changing nothing, when the target
   /// does not exist, when a rate is needed and missing or unusable, or when
   /// the rate would make an amount zero or too large.
   void deleteCard(String cardId, {String? moveToCardId, double? rate}) {
@@ -149,8 +190,11 @@ class FinanceProvider extends ChangeNotifier {
     if (moveToCardId != null && target == null) {
       throw ArgumentError.value(moveToCardId, 'moveToCardId', 'unknown card');
     }
-    final converts =
-        source != null && target != null && source.currency != target.currency;
+    final converted =
+        source != null && target != null && source.currency != target.currency
+        ? {for (final e in entriesInCardCurrency(cardId)) e.id}
+        : const <String>{};
+    final converts = converted.isNotEmpty;
     if (converts) {
       if (rate == null || rate <= 0 || !isConversionValid(cardId, rate)) {
         throw ArgumentError.value(rate, 'rate', 'needed to change currency');
@@ -165,13 +209,18 @@ class FinanceProvider extends ChangeNotifier {
         for (final e in _expenses)
           if (e.cardId != cardId)
             e
-          else if (converts)
+          else if (converted.contains(e.id))
             e.copyWith(
               cardId: moveToCardId,
               amount: convertAmount(e.amount, rate!),
+              currency: target!.currency,
             )
           else
-            e.copyWith(cardId: moveToCardId),
+            // Written down, so the new card does not change it.
+            e.copyWith(
+              cardId: moveToCardId,
+              currency: e.currency ?? source!.currency,
+            ),
       ];
     }
     unawaited(_store.saveExpenses(_expenses));
@@ -182,6 +231,7 @@ class FinanceProvider extends ChangeNotifier {
     required String name,
     required int colorValue,
     required String iconKey,
+    EntryKind kind = EntryKind.expense,
   }) {
     final category = ExpenseCategory(
       id: generateId(),
@@ -189,6 +239,7 @@ class FinanceProvider extends ChangeNotifier {
       colorValue: colorValue,
       iconKey: iconKey,
       createdAt: DateTime.now(),
+      kind: kind,
     );
     _categories = [..._categories, category];
     unawaited(_store.saveCategories(_categories));
@@ -214,6 +265,8 @@ class FinanceProvider extends ChangeNotifier {
     required String description,
     required DateTime date,
     required String notes,
+    EntryKind kind = EntryKind.expense,
+    String? currency,
   }) {
     final expense = Expense(
       id: generateId(),
@@ -223,6 +276,8 @@ class FinanceProvider extends ChangeNotifier {
       description: description,
       date: date,
       notes: notes,
+      kind: kind,
+      currency: currency,
     );
     _expenses = [..._expenses, expense];
     _saveExpenses();

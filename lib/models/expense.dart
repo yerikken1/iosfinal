@@ -1,6 +1,8 @@
 import '../core/constants/app_constants.dart';
+import 'entry_kind.dart';
 
-/// One manually entered expense, linked to a card and a category by id.
+/// One manually entered money movement, an expense or an income, linked to a
+/// card and a category by id.
 class Expense {
   const Expense({
     required this.id,
@@ -10,6 +12,8 @@ class Expense {
     required this.description,
     required this.date,
     this.notes = '',
+    this.kind = EntryKind.expense,
+    this.currency,
   });
 
   /// Throws when the saved amount is not a usable money value, so the store
@@ -27,6 +31,8 @@ class Expense {
       description: json['description'] as String,
       date: DateTime.parse(json['date'] as String),
       notes: json['notes'] as String? ?? '',
+      kind: EntryKind.fromName(json['kind']),
+      currency: json['currency'] as String?,
     );
   }
 
@@ -34,11 +40,15 @@ class Expense {
   final String cardId;
   final String categoryId;
 
-  /// Always positive, in the currency of the card it belongs to.
+  /// Always positive, in [currency]; [kind] says which way the money went.
   final double amount;
   final String description;
   final DateTime date;
   final String notes;
+  final EntryKind kind;
+
+  /// Null means the currency of the card, as in data saved by older versions.
+  final String? currency;
 
   Expense copyWith({
     String? cardId,
@@ -47,6 +57,8 @@ class Expense {
     String? description,
     DateTime? date,
     String? notes,
+    EntryKind? kind,
+    String? currency,
   }) {
     return Expense(
       id: id,
@@ -56,6 +68,8 @@ class Expense {
       description: description ?? this.description,
       date: date ?? this.date,
       notes: notes ?? this.notes,
+      kind: kind ?? this.kind,
+      currency: currency ?? this.currency,
     );
   }
 
@@ -67,5 +81,7 @@ class Expense {
     'description': description,
     'date': date.toIso8601String(),
     'notes': notes,
+    'kind': kind.name,
+    'currency': currency,
   };
 }

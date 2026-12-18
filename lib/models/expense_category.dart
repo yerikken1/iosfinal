@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'category_icons.dart';
+import 'entry_kind.dart';
 
-/// A kind of spending, shared by every card.
+/// A kind of spending or of income, shared by every card.
 class ExpenseCategory {
   const ExpenseCategory({
     required this.id,
@@ -10,6 +11,7 @@ class ExpenseCategory {
     required this.colorValue,
     required this.createdAt,
     this.iconKey = CategoryIcons.fallbackKey,
+    this.kind = EntryKind.expense,
   });
 
   factory ExpenseCategory.fromJson(Map<String, dynamic> json) {
@@ -19,6 +21,7 @@ class ExpenseCategory {
       colorValue: json['colorValue'] as int,
       iconKey: json['iconKey'] as String? ?? CategoryIcons.fallbackKey,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      kind: EntryKind.fromName(json['kind']),
     );
   }
 
@@ -27,6 +30,7 @@ class ExpenseCategory {
   final int colorValue;
   final String iconKey;
   final DateTime createdAt;
+  final EntryKind kind;
 
   Color get color => Color(colorValue);
 
@@ -38,5 +42,6 @@ class ExpenseCategory {
     'colorValue': colorValue,
     'iconKey': iconKey,
     'createdAt': createdAt.toIso8601String(),
+    'kind': kind.name,
   };
 }
