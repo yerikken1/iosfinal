@@ -84,6 +84,8 @@ abstract final class AppStrings {
   static const String anyDate = 'Кез келген күн';
   static const String resetFilters = 'Сүзгілерді тазарту';
   static const String filteredTotal = 'Көрсетілген сома';
+  static const String searchHint = 'Сипаттама немесе ескертпе бойынша іздеу';
+  static const String clearSearch = 'Іздеуді тазарту';
 
   static const String statistics = 'Статистика';
   static const String monthTotal = 'Айлық жиын';

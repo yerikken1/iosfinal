@@ -60,19 +60,29 @@ abstract final class AnalyticsService {
       a.year == b.year && a.month == b.month;
 
   /// Expenses matching every given filter; a null filter matches everything.
+  ///
+  /// A non-empty [query] must appear in the description or the notes,
+  /// ignoring case.
   static List<Expense> filter(
     List<Expense> expenses, {
     String? cardId,
     String? categoryId,
     DateTime? from,
     DateTime? to,
+    String query = '',
   }) {
     final start = from == null
         ? null
         : DateTime(from.year, from.month, from.day);
     final end = to == null ? null : DateTime(to.year, to.month, to.day);
+    final needle = query.trim().toLowerCase();
 
     return expenses.where((expense) {
+      if (needle.isNotEmpty &&
+          !expense.description.toLowerCase().contains(needle) &&
+          !expense.notes.toLowerCase().contains(needle)) {
+        return false;
+      }
       final day = DateTime(
         expense.date.year,
         expense.date.month,

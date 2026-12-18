@@ -5,12 +5,14 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/debouncer.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../widgets/expenses/expense_actions.dart';
 import '../../widgets/expenses/expense_filter_bar.dart';
+import '../../widgets/expenses/expense_search_field.dart';
 import '../../widgets/shared/content_width.dart';
 import '../../widgets/shared/empty_state.dart';
 import '../../widgets/shared/expense_tile.dart';
@@ -28,6 +30,34 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   String? _categoryId;
   DateTimeRange? _dateRange;
 
+  /// The text the list is filtered by; follows the search box after a pause.
+  String _query = '';
+
+  final TextEditingController _searchController = TextEditingController();
+  final Debouncer _debouncer = Debouncer();
+
+  @override
+  void dispose() {
+    _debouncer.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Applies the typed text only once the user stops typing.
+  void _onSearchChanged(String text) {
+    _debouncer.run(() {
+      if (mounted) {
+        setState(() => _query = text.trim());
+      }
+    });
+  }
+
+  void _clearSearch() {
+    _debouncer.cancel();
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceProvider>();
@@ -40,9 +70,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       categoryId: _categoryId,
       from: _dateRange?.start,
       to: _dateRange?.end,
+      query: _query,
     );
     final hasFilter =
-        cardId != null || _categoryId != null || _dateRange != null;
+        cardId != null ||
+        _categoryId != null ||
+        _dateRange != null ||
+        _query.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.tabExpenses)),
@@ -56,6 +90,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                0,
+              ),
+              child: ExpenseSearchField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                onCleared: _clearSearch,
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -88,11 +135,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       message: AppStrings.noExpensesHint,
                       action: hasFilter
                           ? TextButton(
-                              onPressed: () => setState(() {
-                                _cardId = null;
-                                _categoryId = null;
-                                _dateRange = null;
-                              }),
+                              onPressed: () {
+                                _debouncer.cancel();
+                                _searchController.clear();
+                                setState(() {
+                                  _cardId = null;
+                                  _categoryId = null;
+                                  _dateRange = null;
+                                  _query = '';
+                                });
+                              },
                               child: const Text(AppStrings.resetFilters),
                             )
                           : null,
