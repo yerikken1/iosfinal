@@ -17,10 +17,16 @@ class CardLinkScreen extends StatefulWidget {
 }
 
 class _CardLinkScreenState extends State<CardLinkScreen> {
-  // Decided once: deleting the card from its own screen must not swap this
-  // page for "not found" while it is closing.
-  late final bool _exists =
-      context.read<FinanceProvider>().cardById(widget.cardId) != null;
+  late final bool _exists;
+
+  @override
+  void initState() {
+    super.initState();
+    // Decided once, so deleting the card from its own screen does not swap
+    // this page for "not found" while it is closing. A one-off read, not a
+    // subscription, hence context.read.
+    _exists = context.read<FinanceProvider>().cardById(widget.cardId) != null;
+  }
 
   @override
   Widget build(BuildContext context) {
