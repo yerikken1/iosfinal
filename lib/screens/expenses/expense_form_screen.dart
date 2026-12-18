@@ -259,10 +259,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     ...Currency.withAccountCodes(cardCurrency),
                     currency,
                   })
-                    ButtonSegment(
-                      value: code,
-                      label: Text(code),
-                    ),
+                    ButtonSegment(value: code, label: Text(code)),
                 ],
                 selected: {currency},
                 onSelectionChanged: (codes) =>

@@ -51,6 +51,7 @@ class FinanceProvider extends ChangeNotifier {
   late List<Expense> _expenses;
 
   List<BankCard> get cards => List.unmodifiable(_cards);
+
   /// The expense categories.
   List<ExpenseCategory> get categories => categoriesOf(EntryKind.expense);
 
@@ -98,9 +99,8 @@ class FinanceProvider extends ChangeNotifier {
   List<Expense> entriesForCard(String cardId) =>
       _expenses.where((e) => e.cardId == cardId).toList();
 
-  List<Expense> expensesForCard(String cardId) => entriesForCard(
-    cardId,
-  ).where((e) => e.kind == EntryKind.expense).toList();
+  List<Expense> expensesForCard(String cardId) =>
+      entriesForCard(cardId).where((e) => e.kind == EntryKind.expense).toList();
 
   bool isCategoryInUse(String categoryId) =>
       _expenses.any((e) => e.categoryId == categoryId);
@@ -161,9 +161,9 @@ class FinanceProvider extends ChangeNotifier {
   /// are converted when they move to a card of another currency.
   List<Expense> entriesInCardCurrency(String cardId) {
     final currency = cardById(cardId)?.currency;
-    return entriesForCard(
-      cardId,
-    ).where((e) => currencyOf(e) == currency).toList();
+    return entriesForCard(cardId)
+        .where((e) => currencyOf(e) == currency)
+        .toList();
   }
 
   /// Whether moving the records of [cardId] at [rate] keeps every converted

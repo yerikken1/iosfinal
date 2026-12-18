@@ -267,8 +267,7 @@ abstract final class AppStrings {
   static String get nextMonth =>
       _pick('Келесі ай', 'Следующий месяц', 'Next month');
 
-  static String get history =>
-      _pick('Тарих', 'История', 'History');
+  static String get history => _pick('Тарих', 'История', 'History');
   static String get breakdown =>
       _pick('Санаттар бойынша', 'По категориям', 'By category');
   static String get lastMonths =>

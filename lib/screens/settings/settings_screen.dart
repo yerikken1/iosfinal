@@ -103,8 +103,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () =>
-                        showNewCategoryDialog(context, kind: kind),
+                    onPressed: () => showNewCategoryDialog(context, kind: kind),
                     icon: const Icon(Icons.add),
                     label: Text(AppStrings.newCategory),
                   ),

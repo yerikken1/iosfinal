@@ -138,10 +138,7 @@ class StatsController extends ChangeNotifier {
 
   /// The expenses or income of the cards in view, converted to [currency];
   /// null while a needed rate is unknown.
-  List<Expense>? records(
-    FinanceProvider finance,
-    CurrencyConverter converter,
-  ) {
+  List<Expense>? records(FinanceProvider finance, CurrencyConverter converter) {
     final ids = scopeCardIds(finance);
     final all = _kind == EntryKind.income ? finance.incomes : finance.expenses;
     return converter.convertAll(

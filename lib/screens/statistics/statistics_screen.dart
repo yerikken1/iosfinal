@@ -184,9 +184,7 @@ class _Dashboard extends StatelessWidget {
         padding: const EdgeInsets.only(top: AppSpacing.xxl),
         child: EmptyState(
           icon: Icons.pie_chart_outline,
-          title: isIncome
-              ? AppStrings.noIncomeMonth
-              : AppStrings.noDataMonth,
+          title: isIncome ? AppStrings.noIncomeMonth : AppStrings.noDataMonth,
           message: isIncome
               ? AppStrings.noIncomesHint
               : AppStrings.noExpensesHint,

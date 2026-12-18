@@ -33,7 +33,11 @@ void main() {
   ];
 
   double? balanceIn(CurrencyConverter converter, String currency) {
-    final converted = converter.convertAll(records, currency, (e) => e.currency);
+    final converted = converter.convertAll(
+      records,
+      currency,
+      (e) => e.currency,
+    );
     return converted == null ? null : AnalyticsService.net(converted);
   }
 

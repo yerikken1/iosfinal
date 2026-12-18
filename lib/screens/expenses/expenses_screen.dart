@@ -88,14 +88,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          isIncome ? AppStrings.tabIncomes : AppStrings.tabExpenses,
-        ),
+        title: Text(isIncome ? AppStrings.tabIncomes : AppStrings.tabExpenses),
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
-        onPressed: () =>
-            openExpenseForm(context, cardId: cardId, kind: _kind),
+        onPressed: () => openExpenseForm(context, cardId: cardId, kind: _kind),
         icon: const Icon(Icons.add),
         label: Text(isIncome ? AppStrings.addIncome : AppStrings.addExpense),
       ),

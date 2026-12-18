@@ -83,9 +83,7 @@ class BalancePanel extends StatelessWidget {
             Text(AppStrings.byCurrency, style: caption),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              formatTotals(
-                AnalyticsService.netByCurrency(records, currencyOf),
-              ),
+              formatTotals(AnalyticsService.netByCurrency(records, currencyOf)),
               style: AppTextStyles.amount,
             ),
             if (date != null) ...[
