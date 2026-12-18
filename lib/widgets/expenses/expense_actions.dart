@@ -20,7 +20,7 @@ Future<void> openExpenseForm(
   if (expense == null && finance.cards.isEmpty) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(AppStrings.addCardFirst)));
+      ..showSnackBar(SnackBar(content: Text(AppStrings.addCardFirst)));
     await Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => const CardFormScreen()),
@@ -48,7 +48,12 @@ Future<void> deleteExpenseWithConfirm(
   final confirmed = await confirmDelete(
     context,
     title: AppStrings.deleteExpenseTitle,
-    message: AppStrings.confirmDeleteExpense(expense.description),
+    message: AppStrings.confirmDeleteExpense(
+      AppStrings.expenseTitle(
+        expense,
+        finance.categoryById(expense.categoryId),
+      ),
+    ),
   );
   if (confirmed) {
     finance.deleteExpense(expense.id);

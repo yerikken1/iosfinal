@@ -52,7 +52,7 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text(AppStrings.newCategory),
+      title: Text(AppStrings.newCategory),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -64,15 +64,13 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
                 controller: _nameController,
                 autofocus: true,
                 maxLength: AppConstants.maxCategoryNameLength,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.categoryName,
-                ),
+                decoration: InputDecoration(labelText: AppStrings.categoryName),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? AppStrings.required
                     : null,
               ),
               const SizedBox(height: AppSpacing.md),
-              const Text(AppStrings.cardColor),
+              Text(AppStrings.cardColor),
               const SizedBox(height: AppSpacing.sm),
               ColorSwatchPicker(
                 colors: AppColors.categoryPalette,
@@ -80,7 +78,7 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
                 onChanged: (value) => setState(() => _colorValue = value),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const Text(AppStrings.categoryIcon),
+              Text(AppStrings.categoryIcon),
               const SizedBox(height: AppSpacing.sm),
               _IconPicker(
                 selectedKey: _iconKey,
@@ -93,9 +91,9 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text(AppStrings.cancel),
+          child: Text(AppStrings.cancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text(AppStrings.add)),
+        FilledButton(onPressed: _submit, child: Text(AppStrings.add)),
       ],
     );
   }

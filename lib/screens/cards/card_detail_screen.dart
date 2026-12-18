@@ -53,7 +53,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(AppStrings.linkCopied)));
+      ..showSnackBar(SnackBar(content: Text(AppStrings.linkCopied)));
   }
 
   Future<void> _delete() async {
@@ -117,7 +117,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         heroTag: null,
         onPressed: () => openExpenseForm(context, cardId: card.id),
         icon: const Icon(Icons.add),
-        label: const Text(AppStrings.addExpense),
+        label: Text(AppStrings.addExpense),
       ),
       body: ContentWidth(
         child: ListView(
@@ -144,14 +144,11 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
               onNext: _canGoForward ? () => _shiftMonth(1) : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            const Text(AppStrings.breakdown, style: AppTextStyles.sectionTitle),
+            Text(AppStrings.breakdown, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),
             CardCategoryBreakdown(summary: summary, currency: card.currency),
             const SizedBox(height: AppSpacing.xl),
-            const Text(
-              AppStrings.lastMonths,
-              style: AppTextStyles.sectionTitle,
-            ),
+            Text(AppStrings.lastMonths, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.md),
             MonthlyBarChart(
               totals: totals,
@@ -159,10 +156,10 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
               color: card.color,
             ),
             const SizedBox(height: AppSpacing.xl),
-            const Text(AppStrings.history, style: AppTextStyles.sectionTitle),
+            Text(AppStrings.history, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),
             if (expenses.isEmpty)
-              const Text(AppStrings.noExpensesOnCard)
+              Text(AppStrings.noExpensesOnCard)
             else
               for (final expense in expenses)
                 Padding(

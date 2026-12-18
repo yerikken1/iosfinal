@@ -48,7 +48,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(badgeWith('1'), findsWidgets);
 

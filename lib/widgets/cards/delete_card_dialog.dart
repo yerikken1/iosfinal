@@ -144,7 +144,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
     final canDelete = !_needsRate || _isRateUsable(finance);
 
     return AlertDialog(
-      title: const Text(AppStrings.deleteCardTitle),
+      title: Text(AppStrings.deleteCardTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -160,7 +160,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
               RadioGroup<bool>(
                 groupValue: _move,
                 onChanged: (value) => setState(() => _move = value ?? false),
-                child: const Column(
+                child: Column(
                   children: [
                     RadioListTile<bool>(
                       contentPadding: EdgeInsets.zero,
@@ -179,7 +179,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _targetId,
-                decoration: const InputDecoration(labelText: AppStrings.moveTo),
+                decoration: InputDecoration(labelText: AppStrings.moveTo),
                 items: [
                   for (final card in widget.otherCards)
                     DropdownMenuItem(
@@ -202,7 +202,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text(AppStrings.cancel),
+          child: Text(AppStrings.cancel),
         ),
         FilledButton(
           onPressed: canDelete
@@ -214,7 +214,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
                   ),
                 )
               : null,
-          child: const Text(AppStrings.delete),
+          child: Text(AppStrings.delete),
         ),
       ],
     );

@@ -106,7 +106,7 @@ class _CategoryRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                share.category.name,
+                AppStrings.categoryTitle(share.category),
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.tileTitle.copyWith(color: textColor),
               ),

@@ -17,7 +17,7 @@ class RatesScreen extends StatelessWidget {
     final provider = context.watch<RatesProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabRates)),
+      appBar: AppBar(title: Text(AppStrings.tabRates)),
       body: switch (provider.status) {
         RatesStatus.loading => const Center(child: CircularProgressIndicator()),
         RatesStatus.success => ContentWidth(
@@ -40,7 +40,7 @@ class RatesScreen extends StatelessWidget {
           action: FilledButton.icon(
             onPressed: () => context.read<RatesProvider>().load(),
             icon: const Icon(Icons.refresh),
-            label: const Text(AppStrings.retry),
+            label: Text(AppStrings.retry),
           ),
         ),
       },

@@ -26,7 +26,7 @@ class CardFilterBar extends StatelessWidget {
       child: Row(
         children: [
           ChoiceChip(
-            label: const Text(AppStrings.allCards),
+            label: Text(AppStrings.allCards),
             selected: selectedCardId == null,
             onSelected: (_) => onSelected(null),
           ),

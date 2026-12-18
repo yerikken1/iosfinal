@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'models/app_language.dart';
 import 'providers/api_key_controller.dart';
 import 'providers/finance_provider.dart';
+import 'providers/locale_controller.dart';
 import 'providers/rates_provider.dart';
 import 'providers/stats_controller.dart';
 import 'providers/theme_controller.dart';
@@ -38,6 +41,11 @@ class PocketApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FinanceProvider(store)),
         ChangeNotifierProvider(create: (_) => StatsController(store)),
         ChangeNotifierProvider(create: (_) => ThemeController(store)),
+        // Not lazy: the language must be set before the first screen.
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => LocaleController(store),
+        ),
         ChangeNotifierProvider(create: (_) => ApiKeyController(tokens)),
         ChangeNotifierProvider(
           create: (_) => RatesProvider(
@@ -45,8 +53,14 @@ class PocketApp extends StatelessWidget {
           ),
         ),
       ],
-      child: Consumer<ThemeController>(
-        builder: (context, theme, _) => MaterialApp(
+      child: Consumer2<ThemeController, LocaleController>(
+        builder: (context, theme, locale, _) => MaterialApp(
+          // The date pickers and other Material texts follow the language.
+          locale: Locale(locale.language.name),
+          supportedLocales: [
+            for (final language in AppLanguage.values) Locale(language.name),
+          ],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,

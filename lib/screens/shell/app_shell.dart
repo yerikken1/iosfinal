@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../providers/locale_controller.dart';
 import '../../providers/rates_provider.dart';
 import '../../widgets/shared/expenses_badge.dart';
 import '../rates/rates_screen.dart';
@@ -35,45 +36,51 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final language = context.watch<LocaleController>().language;
+
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          const CardsScreen(),
-          const ExpensesScreen(),
-          const StatisticsScreen(),
-          // Built only while open: its loading spinner must not run unseen.
-          // Nothing is lost, the rates live in RatesProvider.
-          if (_index == _ratesTab) const RatesScreen() else const SizedBox(),
-          const SettingsScreen(),
-        ],
+      // The key rebuilds every tab in the new language, const widgets too.
+      body: KeyedSubtree(
+        key: ValueKey(language),
+        child: IndexedStack(
+          index: _index,
+          children: [
+            const CardsScreen(),
+            const ExpensesScreen(),
+            const StatisticsScreen(),
+            // Built only while open: its loading spinner must not run unseen.
+            // Nothing is lost, the rates live in RatesProvider.
+            if (_index == _ratesTab) const RatesScreen() else const SizedBox(),
+            const SettingsScreen(),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.credit_card_outlined),
-            selectedIcon: Icon(Icons.credit_card),
+            icon: const Icon(Icons.credit_card_outlined),
+            selectedIcon: const Icon(Icons.credit_card),
             label: AppStrings.tabCards,
           ),
           NavigationDestination(
-            icon: ExpensesBadge(child: Icon(Icons.receipt_long_outlined)),
-            selectedIcon: ExpensesBadge(child: Icon(Icons.receipt_long)),
+            icon: const ExpensesBadge(child: Icon(Icons.receipt_long_outlined)),
+            selectedIcon: const ExpensesBadge(child: Icon(Icons.receipt_long)),
             label: AppStrings.tabExpenses,
           ),
           NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline),
-            selectedIcon: Icon(Icons.pie_chart),
+            icon: const Icon(Icons.pie_chart_outline),
+            selectedIcon: const Icon(Icons.pie_chart),
             label: AppStrings.tabStatistics,
           ),
           NavigationDestination(
-            icon: Icon(Icons.currency_exchange),
+            icon: const Icon(Icons.currency_exchange),
             label: AppStrings.tabRates,
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
             label: AppStrings.tabSettings,
           ),
         ],

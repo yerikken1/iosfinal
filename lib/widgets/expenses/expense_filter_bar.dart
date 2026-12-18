@@ -43,7 +43,7 @@ class ExpenseFilterBar extends StatelessWidget {
   String _categoryLabel() {
     for (final category in categories) {
       if (category.id == categoryId) {
-        return category.name;
+        return AppStrings.categoryTitle(category);
       }
     }
     return AppStrings.allCategories;
@@ -82,7 +82,7 @@ class ExpenseFilterBar extends StatelessWidget {
             isActive: cardId != null,
             onSelected: (value) => onCardChanged(value.isEmpty ? null : value),
             entries: [
-              const MapEntry(_all, AppStrings.allCards),
+              MapEntry(_all, AppStrings.allCards),
               for (final card in cards) MapEntry(card.id, card.cardName),
             ],
           ),
@@ -94,9 +94,9 @@ class ExpenseFilterBar extends StatelessWidget {
             onSelected: (value) =>
                 onCategoryChanged(value.isEmpty ? null : value),
             entries: [
-              const MapEntry(_all, AppStrings.allCategories),
+              MapEntry(_all, AppStrings.allCategories),
               for (final category in categories)
-                MapEntry(category.id, category.name),
+                MapEntry(category.id, AppStrings.categoryTitle(category)),
             ],
           ),
           const SizedBox(width: AppSpacing.sm),

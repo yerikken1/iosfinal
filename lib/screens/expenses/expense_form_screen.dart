@@ -45,7 +45,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       text: expense == null ? '' : _plainAmount(expense.amount),
     );
     _descriptionController = TextEditingController(
-      text: expense?.description ?? '',
+      text: expense == null ? '' : AppStrings.typedDescription(expense),
     );
     _notesController = TextEditingController(text: expense?.notes ?? '');
     // An id that no longer matches a card or category is left empty, so the
@@ -107,7 +107,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     final finance = context.read<FinanceProvider>();
     final categoryId = _categoryId!;
     final description = _descriptionController.text.trim();
-    final fallbackTitle = finance.categoryById(categoryId)?.name ?? '';
     final amount = parseAmount(_amountController.text)!;
     final notes = _notesController.text.trim();
 
@@ -117,7 +116,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         cardId: _cardId!,
         categoryId: categoryId,
         amount: amount,
-        description: description.isEmpty ? fallbackTitle : description,
+        description: description,
         date: _date,
         notes: notes,
       );
@@ -127,7 +126,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           cardId: _cardId,
           categoryId: categoryId,
           amount: amount,
-          description: description.isEmpty ? fallbackTitle : description,
+          description: description,
           date: _date,
           notes: notes,
         ),
@@ -155,7 +154,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _cardId,
-                decoration: const InputDecoration(labelText: AppStrings.card),
+                decoration: InputDecoration(labelText: AppStrings.card),
                 items: [
                   for (final card in finance.cards)
                     DropdownMenuItem(
@@ -199,9 +198,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _categoryId,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.category,
-                ),
+                decoration: InputDecoration(labelText: AppStrings.category),
                 items: [
                   for (final category in finance.categories)
                     DropdownMenuItem(
@@ -212,7 +209,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                           const SizedBox(width: AppSpacing.md),
                           Flexible(
                             child: Text(
-                              category.name,
+                              AppStrings.categoryTitle(category),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -229,14 +226,14 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 child: TextButton.icon(
                   onPressed: _createCategory,
                   icon: const Icon(Icons.add),
-                  label: const Text(AppStrings.newCategory),
+                  label: Text(AppStrings.newCategory),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _descriptionController,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.description,
                   hintText: AppStrings.descriptionHint,
                 ),
@@ -245,9 +242,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
               InkWell(
                 onTap: _pickDate,
                 child: InputDecorator(
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.date,
-                    suffixIcon: Icon(Icons.calendar_today),
+                    suffixIcon: const Icon(Icons.calendar_today),
                   ),
                   child: Text(formatDate(_date)),
                 ),
@@ -257,13 +254,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 controller: _notesController,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: AppStrings.notes),
+                decoration: InputDecoration(labelText: AppStrings.notes),
               ),
               const SizedBox(height: AppSpacing.xl),
-              FilledButton(
-                onPressed: _submit,
-                child: const Text(AppStrings.save),
-              ),
+              FilledButton(onPressed: _submit, child: Text(AppStrings.save)),
             ],
           ),
         ),

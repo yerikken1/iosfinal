@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pocket/app.dart';
+import 'package:pocket/core/constants/app_strings.dart';
+import 'package:pocket/models/app_language.dart';
 import 'package:pocket/services/exchange_rate_service.dart';
 import 'package:pocket/services/local_store.dart';
 import 'package:pocket/services/token_store.dart';
@@ -22,6 +24,8 @@ Future<void> pumpApp(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // The language is app-wide, so one test must not leak it into the next.
+  addTearDown(() => AppStrings.language = AppLanguage.kk);
 
   await tester.pumpWidget(
     PocketApp(

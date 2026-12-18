@@ -20,7 +20,9 @@ class ApiKeySection extends StatefulWidget {
 
 class _ApiKeySectionState extends State<ApiKeySection> {
   final TextEditingController _controller = TextEditingController();
-  String? _error;
+
+  /// A flag rather than the text, so the message follows the language.
+  bool _rejected = false;
 
   @override
   void dispose() {
@@ -35,7 +37,7 @@ class _ApiKeySectionState extends State<ApiKeySection> {
     if (!mounted) {
       return;
     }
-    setState(() => _error = saved ? null : AppStrings.apiKeyInvalid);
+    setState(() => _rejected = !saved);
     if (saved) {
       _controller.clear();
       rates.reloadIfStarted();
@@ -49,7 +51,7 @@ class _ApiKeySectionState extends State<ApiKeySection> {
     if (!mounted) {
       return;
     }
-    setState(() => _error = null);
+    setState(() => _rejected = false);
     rates.reloadIfStarted();
   }
 
@@ -60,15 +62,15 @@ class _ApiKeySectionState extends State<ApiKeySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(AppStrings.apiKeyTitle, style: AppTextStyles.sectionTitle),
+        Text(AppStrings.apiKeyTitle, style: AppTextStyles.sectionTitle),
         const SizedBox(height: AppSpacing.xs),
-        const Text(AppStrings.apiKeyHint),
+        Text(AppStrings.apiKeyHint),
         const SizedBox(height: AppSpacing.md),
         if (hasKey)
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.lock_outline),
-            title: const Text(AppStrings.apiKeySaved),
+            title: Text(AppStrings.apiKeySaved),
             trailing: IconButton(
               tooltip: AppStrings.apiKeyRemove,
               icon: const Icon(Icons.delete_outline),
@@ -84,7 +86,7 @@ class _ApiKeySectionState extends State<ApiKeySection> {
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
               labelText: AppStrings.apiKeyField,
-              errorText: _error,
+              errorText: _rejected ? AppStrings.apiKeyInvalid : null,
               prefixIcon: const Icon(Icons.vpn_key_outlined),
               suffixIcon: IconButton(
                 tooltip: AppStrings.save,

@@ -22,7 +22,7 @@ class CardCategoryBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (summary.isEmpty) {
-      return const Text(AppStrings.noDataMonth);
+      return Text(AppStrings.noDataMonth);
     }
 
     return Card(
@@ -73,7 +73,7 @@ class _BreakdownRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      share.category.name,
+                      AppStrings.categoryTitle(share.category),
                       style: AppTextStyles.tileTitle,
                       overflow: TextOverflow.ellipsis,
                     ),

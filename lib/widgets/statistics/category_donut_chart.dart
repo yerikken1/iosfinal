@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
@@ -81,7 +82,9 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
             child: SizedBox(
               width: AppConstants.donutCenterSpace * 1.7,
               child: _CenterLabel(
-                title: touched?.category.name ?? 'Σ',
+                title: touched == null
+                    ? 'Σ'
+                    : AppStrings.categoryTitle(touched.category),
                 amount: formatMoney(
                   touched?.amount ?? widget.total,
                   currency: widget.currency,

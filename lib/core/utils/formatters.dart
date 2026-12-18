@@ -1,22 +1,8 @@
 import 'dart:math';
 
 import '../constants/app_constants.dart';
+import '../constants/app_strings.dart';
 import '../constants/currencies.dart';
-
-const List<String> _monthNames = [
-  'қаңтар',
-  'ақпан',
-  'наурыз',
-  'сәуір',
-  'мамыр',
-  'маусым',
-  'шілде',
-  'тамыз',
-  'қыркүйек',
-  'қазан',
-  'қараша',
-  'желтоқсан',
-];
 
 /// Non-breaking space, so an amount never wraps in the middle.
 const String _space = ' ';
@@ -65,21 +51,21 @@ String formatPercent(double percent) {
   return '${trimmed.replaceAll('.', ',')}%';
 }
 
-/// Formats [date] as a readable Kazakh date, e.g. `9 қазан 2026`.
+/// Formats [date] in the interface language, e.g. `9 қазан 2026`.
 String formatDate(DateTime date) {
-  return '${date.day} ${_monthNames[date.month - 1]} ${date.year}';
+  return '${date.day} ${AppStrings.monthNameInDate(date.month)} ${date.year}';
 }
 
 /// Formats the month of [date] with its year, e.g. `Қазан 2026`.
 String formatMonthYear(DateTime date) {
-  final name = _monthNames[date.month - 1];
+  final name = AppStrings.monthName(date.month);
   final capital = name[0].toUpperCase() + name.substring(1);
   return '$capital ${date.year}';
 }
 
 /// A three-letter month label for chart axes, e.g. `қаз`.
 String formatMonthShort(DateTime date) {
-  return _monthNames[date.month - 1].substring(0, 3);
+  return AppStrings.monthName(date.month).substring(0, 3);
 }
 
 final RegExp _plainDecimal = RegExp(r'^(\d+)(?:[.,](\d*))?$|^[.,](\d+)$');

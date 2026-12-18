@@ -10,8 +10,8 @@ class NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.notFoundTitle)),
-      body: const EmptyState(
+      appBar: AppBar(title: Text(AppStrings.notFoundTitle)),
+      body: EmptyState(
         icon: Icons.link_off,
         title: AppStrings.notFoundTitle,
         message: AppStrings.notFoundHint,

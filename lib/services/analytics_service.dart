@@ -61,8 +61,9 @@ abstract final class AnalyticsService {
 
   /// Expenses matching every given filter; a null filter matches everything.
   ///
-  /// A non-empty [query] must appear in the description or the notes,
-  /// ignoring case.
+  /// A non-empty [query] must appear in the title or the notes, ignoring case.
+  /// [titleOf] gives the title shown on screen; without it the saved
+  /// description is searched.
   static List<Expense> filter(
     List<Expense> expenses, {
     String? cardId,
@@ -70,6 +71,7 @@ abstract final class AnalyticsService {
     DateTime? from,
     DateTime? to,
     String query = '',
+    String Function(Expense)? titleOf,
   }) {
     final start = from == null
         ? null
@@ -79,7 +81,9 @@ abstract final class AnalyticsService {
 
     return expenses.where((expense) {
       if (needle.isNotEmpty &&
-          !expense.description.toLowerCase().contains(needle) &&
+          !(titleOf?.call(expense) ?? expense.description)
+              .toLowerCase()
+              .contains(needle) &&
           !expense.notes.toLowerCase().contains(needle)) {
         return false;
       }

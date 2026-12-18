@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/constants/app_strings.dart';
@@ -62,7 +63,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Back returns to the shell instead of leaving the app.
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(AppShell), findsOneWidget);
       expect(find.byType(CardDetailScreen), findsNothing);
@@ -109,7 +110,7 @@ void main() {
       await pumpApp(tester, store);
 
       expect(find.byType(CardDetailScreen), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(AppShell), findsOneWidget);
     });

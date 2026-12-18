@@ -71,6 +71,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       from: _dateRange?.start,
       to: _dateRange?.end,
       query: _query,
+      titleOf: (expense) => AppStrings.expenseTitle(
+        expense,
+        finance.categoryById(expense.categoryId),
+      ),
     );
     final hasFilter =
         cardId != null ||
@@ -79,12 +83,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         _query.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabExpenses)),
+      appBar: AppBar(title: Text(AppStrings.tabExpenses)),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
         onPressed: () => openExpenseForm(context, cardId: cardId),
         icon: const Icon(Icons.add),
-        label: const Text(AppStrings.addExpense),
+        label: Text(AppStrings.addExpense),
       ),
       body: ContentWidth(
         child: Column(
@@ -145,7 +149,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   _query = '';
                                 });
                               },
-                              child: const Text(AppStrings.resetFilters),
+                              child: Text(AppStrings.resetFilters),
                             )
                           : null,
                     )

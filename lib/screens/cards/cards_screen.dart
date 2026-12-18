@@ -43,15 +43,15 @@ class CardsScreen extends StatelessWidget {
     final cards = finance.cards;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabCards)),
+      appBar: AppBar(title: Text(AppStrings.tabCards)),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
-        label: const Text(AppStrings.addCard),
+        label: Text(AppStrings.addCard),
       ),
       body: cards.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.credit_card,
               title: AppStrings.noCards,
               message: AppStrings.noCardsHint,
@@ -154,7 +154,7 @@ class _CardItem extends StatelessWidget {
               _CardAction.edit => onEdit(),
               _CardAction.delete => deleteCardWithConfirm(context, card),
             },
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem(
                 value: _CardAction.edit,
                 child: Text(AppStrings.edit),

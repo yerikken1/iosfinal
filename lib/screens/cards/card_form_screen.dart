@@ -99,7 +99,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
                 autofocus: !_isEditing,
                 maxLength: AppConstants.maxCardNameLength,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.cardName,
                   hintText: AppStrings.cardNameHint,
                 ),
@@ -112,9 +112,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
                 controller: _bankController,
                 maxLength: AppConstants.maxBankNameLength,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: AppStrings.bankName,
-                ),
+                decoration: InputDecoration(labelText: AppStrings.bankName),
               ),
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<String>(
@@ -138,7 +136,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
                     : (value) => setState(() => _currency = value ?? _currency),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const Text(AppStrings.cardColor),
+              Text(AppStrings.cardColor),
               const SizedBox(height: AppSpacing.md),
               ColorSwatchPicker(
                 colors: AppColors.cardPalette,
@@ -148,10 +146,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
               const SizedBox(height: AppSpacing.xl),
               const _PrivacyNote(),
               const SizedBox(height: AppSpacing.xl),
-              FilledButton(
-                onPressed: _submit,
-                child: const Text(AppStrings.save),
-              ),
+              FilledButton(onPressed: _submit, child: Text(AppStrings.save)),
             ],
           ),
         ),

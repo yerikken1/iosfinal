@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../models/app_language.dart';
 import '../../models/expense_category.dart';
 import '../../providers/finance_provider.dart';
+import '../../providers/locale_controller.dart';
 import '../../providers/theme_controller.dart';
 import '../../widgets/settings/api_key_section.dart';
 import '../../widgets/shared/category_avatar.dart';
@@ -25,13 +27,15 @@ class SettingsScreen extends StatelessWidget {
     if (finance.isCategoryInUse(category.id)) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text(AppStrings.categoryInUse)));
+        ..showSnackBar(SnackBar(content: Text(AppStrings.categoryInUse)));
       return;
     }
     final confirmed = await confirmDelete(
       context,
       title: AppStrings.delete,
-      message: AppStrings.confirmDeleteCategory(category.name),
+      message: AppStrings.confirmDeleteCategory(
+        AppStrings.categoryTitle(category),
+      ),
     );
     if (confirmed) {
       finance.deleteCategory(category.id);
@@ -42,17 +46,33 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeController>();
     final finance = context.watch<FinanceProvider>();
+    final locale = context.watch<LocaleController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabSettings)),
+      appBar: AppBar(title: Text(AppStrings.tabSettings)),
       body: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            const Text(AppStrings.theme, style: AppTextStyles.sectionTitle),
+            Text(AppStrings.languageTitle, style: AppTextStyles.sectionTitle),
+            const SizedBox(height: AppSpacing.md),
+            SegmentedButton<AppLanguage>(
+              showSelectedIcon: false,
+              segments: [
+                for (final language in AppLanguage.values)
+                  ButtonSegment(value: language, label: Text(language.label)),
+              ],
+              selected: {locale.language},
+              onSelectionChanged: (values) =>
+                  context.read<LocaleController>().setLanguage(values.first),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(AppStrings.theme, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.md),
             SegmentedButton<ThemeMode>(
-              segments: const [
+              // The check mark would wrap the longer words on a small phone.
+              showSelectedIcon: false,
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
                   label: Text(AppStrings.themeSystem),
@@ -72,7 +92,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     AppStrings.categoriesTitle,
                     style: AppTextStyles.sectionTitle,
@@ -81,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => showNewCategoryDialog(context),
                   icon: const Icon(Icons.add),
-                  label: const Text(AppStrings.newCategory),
+                  label: Text(AppStrings.newCategory),
                 ),
               ],
             ),
@@ -92,7 +112,7 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       key: ValueKey(category.id),
                       leading: CategoryAvatar(category: category, size: 36),
-                      title: Text(category.name),
+                      title: Text(AppStrings.categoryTitle(category)),
                       trailing: IconButton(
                         tooltip: AppStrings.delete,
                         icon: const Icon(Icons.delete_outline),
@@ -105,9 +125,9 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             const ApiKeySection(),
             const SizedBox(height: AppSpacing.xl),
-            const Text(AppStrings.privacy, style: AppTextStyles.sectionTitle),
+            Text(AppStrings.privacy, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),
-            const Text(AppStrings.privacyNote),
+            Text(AppStrings.privacyNote),
           ],
         ),
       ),

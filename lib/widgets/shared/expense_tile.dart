@@ -40,7 +40,7 @@ class ExpenseTile extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final shownCategory = category ?? _unknownCategory;
     final subtitle = [
-      shownCategory.name,
+      AppStrings.categoryTitle(shownCategory),
       if (showCard && card != null) card!.cardName,
       formatDate(expense.date),
     ].join(' · ');
@@ -64,7 +64,7 @@ class ExpenseTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      expense.description,
+                      AppStrings.expenseTitle(expense, category),
                       style: AppTextStyles.tileTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -100,7 +100,7 @@ class ExpenseTile extends StatelessWidget {
                   _ExpenseAction.edit => onEdit(),
                   _ExpenseAction.delete => onDelete(),
                 },
-                itemBuilder: (context) => const [
+                itemBuilder: (context) => [
                   PopupMenuItem(
                     value: _ExpenseAction.edit,
                     child: Text(AppStrings.edit),
@@ -121,7 +121,8 @@ class ExpenseTile extends StatelessWidget {
 
 final ExpenseCategory _unknownCategory = ExpenseCategory(
   id: '',
-  name: AppStrings.uncategorized,
+  // Never shown: categoryName translates the empty id.
+  name: '',
   colorValue: 0xFF9E9E9E,
   createdAt: DateTime(2000),
 );

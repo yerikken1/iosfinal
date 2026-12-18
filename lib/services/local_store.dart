@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_language.dart';
 import '../models/bank_card.dart';
 import '../models/expense.dart';
 import '../models/expense_category.dart';
@@ -20,6 +21,7 @@ class LocalStore {
   static const String _categoriesKey = 'categories';
   static const String _expensesKey = 'expenses';
   static const String _themeKey = 'theme_mode';
+  static const String _languageKey = 'language';
   static const String _cardFilterKey = 'stats_card_filter';
   static const String _hiddenCategoriesKey = 'stats_hidden_categories';
   static const String _currencyKey = 'stats_currency';
@@ -53,6 +55,17 @@ class LocalStore {
 
   Future<void> saveThemeMode(ThemeMode mode) =>
       _prefs.setString(_themeKey, mode.name);
+
+  AppLanguage loadLanguage() {
+    final name = _prefs.getString(_languageKey);
+    return AppLanguage.values.firstWhere(
+      (language) => language.name == name,
+      orElse: () => AppLanguage.kk,
+    );
+  }
+
+  Future<void> saveLanguage(AppLanguage language) =>
+      _prefs.setString(_languageKey, language.name);
 
   /// The card the statistics are filtered by; null means all cards.
   String? loadCardFilter() => _prefs.getString(_cardFilterKey);

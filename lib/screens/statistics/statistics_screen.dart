@@ -30,9 +30,9 @@ class StatisticsScreen extends StatelessWidget {
     final stats = context.watch<StatsController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabStatistics)),
+      appBar: AppBar(title: Text(AppStrings.tabStatistics)),
       body: finance.cards.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.pie_chart_outline,
               title: AppStrings.noCards,
               message: AppStrings.noCardsHint,
@@ -123,8 +123,8 @@ class _Dashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (summary.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.only(top: AppSpacing.xxl),
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xxl),
         child: EmptyState(
           icon: Icons.pie_chart_outline,
           title: AppStrings.noDataMonth,
@@ -139,7 +139,7 @@ class _Dashboard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: summary.selectedShares.isEmpty
-            ? const SizedBox(
+            ? SizedBox(
                 height: AppConstants.donutHeight,
                 child: EmptyState(
                   icon: Icons.pie_chart_outline,

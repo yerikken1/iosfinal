@@ -1,152 +1,459 @@
-/// Every user-facing string, in Kazakh, so widgets contain no literals.
+import '../../models/app_language.dart';
+import '../../models/default_categories.dart';
+import '../../models/expense.dart';
+import '../../models/expense_category.dart';
+
+/// Every user-facing string in Kazakh, Russian and English, so widgets contain
+/// no literals. [LocaleController] sets [language].
 abstract final class AppStrings {
-  static const String cancel = 'Бас тарту';
-  static const String save = 'Сақтау';
-  static const String add = 'Қосу';
-  static const String edit = 'Өңдеу';
-  static const String delete = 'Жою';
-  static const String all = 'Барлығы';
-  static const String required = 'Міндетті өріс';
+  static AppLanguage language = AppLanguage.kk;
 
-  static const String tabCards = 'Карталар';
-  static const String tabExpenses = 'Шығыстар';
-  static const String tabStatistics = 'Статистика';
-  static const String tabRates = 'Бағамдар';
-  static const String tabSettings = 'Баптаулар';
+  static String _pick(String kk, String ru, String en) => switch (language) {
+    AppLanguage.kk => kk,
+    AppLanguage.ru => ru,
+    AppLanguage.en => en,
+  };
 
-  static const String retry = 'Қайталау';
-  static const String ratesNoInternet = 'Интернет байланысы жоқ';
-  static const String ratesTimeout = 'Сервер тым ұзақ жауап бермеді';
-  static const String ratesServerError = 'Бағамдарды жүктеу мүмкін болмады';
-  static const String ratesErrorHint = 'Байланысты тексеріп, қайталап көріңіз.';
+  static String get languageTitle => _pick('Тіл', 'Язык', 'Language');
+  static String get cancel => _pick('Бас тарту', 'Отмена', 'Cancel');
+  static String get save => _pick('Сақтау', 'Сохранить', 'Save');
+  static String get add => _pick('Қосу', 'Добавить', 'Add');
+  static String get edit => _pick('Өңдеу', 'Изменить', 'Edit');
+  static String get delete => _pick('Жою', 'Удалить', 'Delete');
+  static String get all => _pick('Барлығы', 'Все', 'All');
+  static String get required =>
+      _pick('Міндетті өріс', 'Обязательное поле', 'Required field');
+
+  static String get tabCards => _pick('Карталар', 'Карты', 'Cards');
+  static String get tabExpenses => _pick('Шығыстар', 'Расходы', 'Expenses');
+  static String get tabStatistics =>
+      _pick('Статистика', 'Статистика', 'Statistics');
+  static String get tabRates => _pick('Бағамдар', 'Курсы', 'Rates');
+  static String get tabSettings => _pick('Баптаулар', 'Настройки', 'Settings');
+
+  static String get retry => _pick('Қайталау', 'Повторить', 'Retry');
+  static String get ratesNoInternet => _pick(
+    'Интернет байланысы жоқ',
+    'Нет подключения к интернету',
+    'No internet connection',
+  );
+  static String get ratesTimeout => _pick(
+    'Сервер тым ұзақ жауап бермеді',
+    'Сервер слишком долго не отвечал',
+    'The server took too long to answer',
+  );
+  static String get ratesServerError => _pick(
+    'Бағамдарды жүктеу мүмкін болмады',
+    'Не удалось загрузить курсы',
+    'Could not load the rates',
+  );
+  static String get ratesErrorHint => _pick(
+    'Байланысты тексеріп, қайталап көріңіз.',
+    'Проверьте подключение и попробуйте ещё раз.',
+    'Check your connection and try again.',
+  );
+  static String get ratesInvalidKey => _pick(
+    'API кілті қабылданбады',
+    'API-ключ не принят',
+    'The API key was rejected',
+  );
+
+  static String get addCard =>
+      _pick('Карта қосу', 'Добавить карту', 'Add card');
+  static String get editCard =>
+      _pick('Картаны өңдеу', 'Изменить карту', 'Edit card');
+  static String get cardName =>
+      _pick('Карта атауы', 'Название карты', 'Card name');
+  static String get cardNameHint => _pick(
+    'Мысалы, Kaspi Gold',
+    'Например, Kaspi Gold',
+    'For example, Kaspi Gold',
+  );
+  static String get bankName => _pick(
+    'Банк атауы (міндетті емес)',
+    'Банк (необязательно)',
+    'Bank name (optional)',
+  );
+  static String get cardColor => _pick('Түс', 'Цвет', 'Color');
+  static String get currency => _pick('Валюта', 'Валюта', 'Currency');
+  static String get currencyLockedHint => _pick(
+    'Шотта шығыстар бар, валютаны өзгертуге болмайды',
+    'На карте есть расходы, валюту изменить нельзя',
+    'The card has expenses, so its currency cannot change',
+  );
+  static String get noCards =>
+      _pick('Әлі карта жоқ', 'Карт пока нет', 'No cards yet');
+  static String get noCardsHint => _pick(
+    'Бірінші картаңызды қосып, шығыстарды жазуды бастаңыз.',
+    'Добавьте первую карту и начните записывать расходы.',
+    'Add your first card and start recording expenses.',
+  );
+  static String get thisMonth =>
+      _pick('Осы айда', 'В этом месяце', 'This month');
+  static String get allTime =>
+      _pick('Барлық уақыт', 'За всё время', 'All time');
+  static String get monthTotalAllCards => _pick(
+    'Осы айдағы барлық шығыс',
+    'Все расходы за месяц',
+    'All spending this month',
+  );
+  static String get privacyNote => _pick(
+    'Pocket қолмен есеп жүргізуге арналған. Карта нөмірін, CVV, PIN немесе банк құпиясөзін енгізбеңіз: олар сақталмайды.',
+    'Pocket предназначен для ручного учёта. Не вводите номер карты, CVV, PIN или пароль от банка: они не сохраняются.',
+    'Pocket is for manual bookkeeping. Do not enter a card number, CVV, PIN or bank password: they are not stored.',
+  );
+
+  static String get deleteCardTitle =>
+      _pick('Картаны жою', 'Удаление карты', 'Delete card');
+  static String get deleteCardWithExpenses => _pick(
+    'Картамен бірге шығыстарын жою',
+    'Удалить вместе с расходами',
+    'Delete its expenses too',
+  );
+  static String get moveExpenses => _pick(
+    'Шығыстарды басқа картаға көшіру',
+    'Перенести расходы на другую карту',
+    'Move expenses to another card',
+  );
+  static String get moveTo =>
+      _pick('Көшірілетін карта', 'Карта для переноса', 'Move to card');
+  static String get invalidRate => _pick(
+    'Дұрыс бағамды енгізіңіз',
+    'Введите правильный курс',
+    'Enter a valid rate',
+  );
+  static String get conversionOutOfRange => _pick(
+    'Бұл бағамда сома нөлге тең немесе тым үлкен болады',
+    'При таком курсе сумма станет нулевой или слишком большой',
+    'At this rate an amount becomes zero or too large',
+  );
+  static String get noExpensesOnCard => _pick(
+    'Бұл картада шығыс жоқ.',
+    'По этой карте нет расходов.',
+    'This card has no expenses.',
+  );
+
+  static String get addExpense =>
+      _pick('Шығыс қосу', 'Добавить расход', 'Add expense');
+  static String get editExpense =>
+      _pick('Шығысты өңдеу', 'Изменить расход', 'Edit expense');
+  static String get card => _pick('Карта', 'Карта', 'Card');
+  static String get amount => _pick('Сома', 'Сумма', 'Amount');
+  static String get category => _pick('Санат', 'Категория', 'Category');
+  static String get description =>
+      _pick('Сипаттама', 'Описание', 'Description');
+  static String get descriptionHint =>
+      _pick('Мысалы, түскі ас', 'Например, обед', 'For example, lunch');
+  static String get date => _pick('Күні', 'Дата', 'Date');
+  static String get notes => _pick(
+    'Ескертпелер (міндетті емес)',
+    'Заметки (необязательно)',
+    'Notes (optional)',
+  );
+  static String get invalidAmount => _pick(
+    'Нөлден үлкен сан енгізіңіз',
+    'Введите число больше нуля',
+    'Enter a number above zero',
+  );
+  static String get amountTooLarge => _pick(
+    'Сома тым үлкен',
+    'Слишком большая сумма',
+    'The amount is too large',
+  );
+  static String get addCardFirst => _pick(
+    'Алдымен карта қосыңыз',
+    'Сначала добавьте карту',
+    'Add a card first',
+  );
+  static String get deleteExpenseTitle =>
+      _pick('Шығысты жою', 'Удаление расхода', 'Delete expense');
+  static String get noExpenses =>
+      _pick('Шығыс табылмады', 'Расходы не найдены', 'No expenses found');
+  static String get noExpensesHint => _pick(
+    'Сүзгіні өзгертіңіз немесе шығыс қосыңыз.',
+    'Измените фильтр или добавьте расход.',
+    'Change the filter or add an expense.',
+  );
+  static String get allCards =>
+      _pick('Барлық карталар', 'Все карты', 'All cards');
+  static String get allCategories =>
+      _pick('Барлық санаттар', 'Все категории', 'All categories');
+  static String get anyDate =>
+      _pick('Кез келген күн', 'Любая дата', 'Any date');
+  static String get resetFilters =>
+      _pick('Сүзгілерді тазарту', 'Сбросить фильтры', 'Reset filters');
+  static String get filteredTotal =>
+      _pick('Көрсетілген сома', 'Показано', 'Shown');
+  static String get searchHint => _pick(
+    'Сипаттама немесе ескертпе бойынша іздеу',
+    'Поиск по описанию и заметкам',
+    'Search descriptions and notes',
+  );
+  static String get clearSearch =>
+      _pick('Іздеуді тазарту', 'Очистить поиск', 'Clear search');
+
+  static String get statistics =>
+      _pick('Статистика', 'Статистика', 'Statistics');
+  static String get monthTotal =>
+      _pick('Айлық жиын', 'Итого за месяц', 'Month total');
+  static String get selectedTotal =>
+      _pick('Таңдалған санаттар', 'Выбранные категории', 'Selected categories');
+  static String get shareOfMonth =>
+      _pick('айлық жиыннан', 'от суммы за месяц', 'of the month total');
+  static String get selectAll =>
+      _pick('Барлығын таңдау', 'Выбрать все', 'Select all');
+  static String get clearAll =>
+      _pick('Таңдауды тазарту', 'Снять выбор', 'Clear all');
+  static String get noDataMonth => _pick(
+    'Бұл айда шығыс жоқ',
+    'В этом месяце расходов нет',
+    'No spending this month',
+  );
+  static String get uncategorized =>
+      _pick('Санатсыз', 'Без категории', 'Uncategorized');
+  static String get noCategorySelected => _pick(
+    'Диаграмма үшін санат таңдаңыз',
+    'Выберите категорию для диаграммы',
+    'Choose a category for the chart',
+  );
+  static String get mixedCurrencies => _pick(
+    'Карталар әртүрлі валютада. Сомалар айырбастаусыз, валюта бойынша бөлек есептеледі.',
+    'Карты в разных валютах. Суммы считаются отдельно по каждой валюте, без конвертации.',
+    'Cards use different currencies. Amounts are counted per currency, without conversion.',
+  );
+  static String get categoriesTitle =>
+      _pick('Санаттар', 'Категории', 'Categories');
+  static String get total => _pick('Жиыны', 'Итого', 'Total');
+  static String get previousMonth =>
+      _pick('Алдыңғы ай', 'Предыдущий месяц', 'Previous month');
+  static String get nextMonth =>
+      _pick('Келесі ай', 'Следующий месяц', 'Next month');
+
+  static String get history =>
+      _pick('Шығыстар тарихы', 'История расходов', 'Expense history');
+  static String get breakdown =>
+      _pick('Санаттар бойынша', 'По категориям', 'By category');
+  static String get lastMonths =>
+      _pick('Соңғы 6 ай', 'Последние 6 месяцев', 'Last 6 months');
+  static String get monthExpenses =>
+      _pick('Айдағы шығыс', 'Расходы за месяц', 'Month spending');
+
+  static String get settings => _pick('Баптаулар', 'Настройки', 'Settings');
+  static String get theme => _pick('Тақырып', 'Тема', 'Theme');
+  static String get themeSystem => _pick('Жүйелік', 'Система', 'System');
+  static String get themeLight => _pick('Жарық', 'Светлая', 'Light');
+  static String get themeDark => _pick('Күңгірт', 'Тёмная', 'Dark');
+  static String get newCategory =>
+      _pick('Жаңа санат', 'Новая категория', 'New category');
+  static String get categoryName =>
+      _pick('Санат атауы', 'Название категории', 'Category name');
+  static String get categoryIcon => _pick('Белгіше', 'Значок', 'Icon');
+  static String get categoryInUse => _pick(
+    'Бұл санат шығыстарда қолданылады',
+    'Эта категория используется в расходах',
+    'This category is used by expenses',
+  );
+  static String get privacy =>
+      _pick('Құпиялылық', 'Конфиденциальность', 'Privacy');
+
+  static String get apiKeyTitle =>
+      _pick('Бағам API кілті', 'API-ключ курсов', 'Rates API key');
+  static String get apiKeyHint => _pick(
+    'Міндетті емес. Өз exchangerate-api.com кілтіңізді енгізсеңіз, бағамдар сол арқылы жүктеледі. Кілт құрылғыда шифрланып сақталады (Keychain / Keystore).',
+    'Необязательно. Если ввести свой ключ exchangerate-api.com, курсы будут загружаться по нему. Ключ хранится на устройстве в зашифрованном виде (Keychain / Keystore).',
+    'Optional. With your own exchangerate-api.com key the rates are loaded through it. The key is stored encrypted on the device (Keychain / Keystore).',
+  );
+  static String get apiKeyField => _pick('API кілті', 'API-ключ', 'API key');
+  static String get apiKeySaved => _pick(
+    'Кілт шифрланып сақталған',
+    'Ключ сохранён в зашифрованном виде',
+    'The key is saved encrypted',
+  );
+  static String get apiKeyRemove =>
+      _pick('Кілтті жою', 'Удалить ключ', 'Remove key');
+  static String get apiKeyInvalid => _pick(
+    'Кілт жарамсыз немесе сақталмады (әріптер мен сандар, 8-128 таңба)',
+    'Ключ неверный или не сохранился (буквы и цифры, 8-128 символов)',
+    'The key is invalid or was not saved (letters and digits, 8-128 characters)',
+  );
+
+  static String get copyLink =>
+      _pick('Сілтемені көшіру', 'Скопировать ссылку', 'Copy link');
+  static String get linkCopied =>
+      _pick('Сілтеме көшірілді', 'Ссылка скопирована', 'Link copied');
+  static String get notFoundTitle =>
+      _pick('Бет табылмады', 'Страница не найдена', 'Page not found');
+  static String get notFoundHint => _pick(
+    'Сілтеме ескірген немесе қате.',
+    'Ссылка устарела или неверна.',
+    'The link is outdated or wrong.',
+  );
+
   static const String ratesSource =
       'Rates By Exchange Rate API · exchangerate-api.com';
 
   static String currencyName(String code) => switch (code) {
-    'USD' => 'АҚШ доллары',
-    'EUR' => 'Еуро',
-    'RUB' => 'Ресей рублі',
-    'CNY' => 'Қытай юані',
-    'GBP' => 'Британ фунты',
-    'TRY' => 'Түрік лирасы',
-    'KGS' => 'Қырғыз сомы',
+    'USD' => _pick('АҚШ доллары', 'Доллар США', 'US dollar'),
+    'EUR' => _pick('Еуро', 'Евро', 'Euro'),
+    'RUB' => _pick('Ресей рублі', 'Российский рубль', 'Russian ruble'),
+    'CNY' => _pick('Қытай юані', 'Китайский юань', 'Chinese yuan'),
+    'GBP' => _pick('Британ фунты', 'Британский фунт', 'British pound'),
+    'TRY' => _pick('Түрік лирасы', 'Турецкая лира', 'Turkish lira'),
+    'KGS' => _pick('Қырғыз сомы', 'Киргизский сом', 'Kyrgyz som'),
     _ => code,
   };
 
-  static const String addCard = 'Карта қосу';
-  static const String editCard = 'Картаны өңдеу';
-  static const String cardName = 'Карта атауы';
-  static const String cardNameHint = 'Мысалы, Kaspi Gold';
-  static const String bankName = 'Банк атауы (міндетті емес)';
-  static const String cardColor = 'Түс';
-  static const String currency = 'Валюта';
-  static const String currencyLockedHint =
-      'Шотта шығыстар бар, валютаны өзгертуге болмайды';
-  static const String noCards = 'Әлі карта жоқ';
-  static const String noCardsHint =
-      'Бірінші картаңызды қосып, шығыстарды жазуды бастаңыз.';
-  static const String thisMonth = 'Осы айда';
-  static const String allTime = 'Барлық уақыт';
-  static const String monthTotalAllCards = 'Осы айдағы барлық шығыс';
-  static const String privacyNote =
-      'Pocket қолмен есеп жүргізуге арналған. Карта нөмірін, CVV, PIN '
-      'немесе банк құпиясөзін енгізбеңіз: олар сақталмайды.';
+  static String rateLabel(String from, String to) =>
+      '${_pick('Бағам', 'Курс', 'Rate')}: 1 $from = ? $to';
 
-  static const String deleteCardTitle = 'Картаны жою';
-  static const String deleteCardWithExpenses = 'Картамен бірге шығыстарын жою';
-  static const String moveExpenses = 'Шығыстарды басқа картаға көшіру';
-  static const String moveTo = 'Көшірілетін карта';
-  static const String invalidRate = 'Дұрыс бағамды енгізіңіз';
-  static const String conversionOutOfRange =
-      'Бұл бағамда сома нөлге тең немесе тым үлкен болады';
-  static String rateLabel(String from, String to) => 'Бағам: 1 $from = ? $to';
-  static String convertedPreview(String amount) => 'Көшірілетін сома: $amount';
-  static const String noExpensesOnCard = 'Бұл картада шығыс жоқ.';
+  static String convertedPreview(String amount) =>
+      '${_pick('Көшірілетін сома', 'Будет перенесено', 'Amount to move')}: '
+      '$amount';
 
-  static const String addExpense = 'Шығыс қосу';
-  static const String editExpense = 'Шығысты өңдеу';
-  static const String card = 'Карта';
-  static const String amount = 'Сома';
-  static const String category = 'Санат';
-  static const String description = 'Сипаттама';
-  static const String descriptionHint = 'Мысалы, түскі ас';
-  static const String date = 'Күні';
-  static const String notes = 'Ескертпелер (міндетті емес)';
-  static const String invalidAmount = 'Нөлден үлкен сан енгізіңіз';
-  static const String amountTooLarge = 'Сома тым үлкен';
-  static const String addCardFirst = 'Алдымен карта қосыңыз';
-  static const String deleteExpenseTitle = 'Шығысты жою';
-  static const String noExpenses = 'Шығыс табылмады';
-  static const String noExpensesHint =
-      'Сүзгіні өзгертіңіз немесе шығыс қосыңыз.';
-  static const String allCards = 'Барлық карталар';
-  static const String allCategories = 'Барлық санаттар';
-  static const String anyDate = 'Кез келген күн';
-  static const String resetFilters = 'Сүзгілерді тазарту';
-  static const String filteredTotal = 'Көрсетілген сома';
-  static const String searchHint = 'Сипаттама немесе ескертпе бойынша іздеу';
-  static const String clearSearch = 'Іздеуді тазарту';
+  static String confirmDeleteExpense(String title) => _pick(
+    '«$title» шығысы жойылсын ба?',
+    'Удалить расход «$title»?',
+    'Delete the expense “$title”?',
+  );
 
-  static const String statistics = 'Статистика';
-  static const String monthTotal = 'Айлық жиын';
-  static const String selectedTotal = 'Таңдалған санаттар';
-  static const String shareOfMonth = 'айлық жиыннан';
-  static const String selectAll = 'Барлығын таңдау';
-  static const String clearAll = 'Таңдауды тазарту';
-  static const String noDataMonth = 'Бұл айда шығыс жоқ';
-  static const String uncategorized = 'Санатсыз';
-  static const String noCategorySelected = 'Диаграмма үшін санат таңдаңыз';
-  static const String mixedCurrencies =
-      'Карталар әртүрлі валютада. Сомалар айырбастаусыз, валюта бойынша '
-      'бөлек есептеледі.';
-  static const String categoriesTitle = 'Санаттар';
-  static const String total = 'Жиыны';
-  static const String previousMonth = 'Алдыңғы ай';
-  static const String nextMonth = 'Келесі ай';
-
-  static const String history = 'Шығыстар тарихы';
-  static const String breakdown = 'Санаттар бойынша';
-  static const String lastMonths = 'Соңғы 6 ай';
-  static const String monthExpenses = 'Айдағы шығыс';
-
-  static const String settings = 'Баптаулар';
-  static const String theme = 'Тақырып';
-  static const String themeSystem = 'Жүйелік';
-  static const String themeLight = 'Жарық';
-  static const String themeDark = 'Күңгірт';
-  static const String newCategory = 'Жаңа санат';
-  static const String categoryName = 'Санат атауы';
-  static const String categoryIcon = 'Белгіше';
-  static const String categoryInUse = 'Бұл санат шығыстарда қолданылады';
-  static const String privacy = 'Құпиялылық';
-
-  static const String apiKeyTitle = 'Бағам API кілті';
-  static const String apiKeyHint =
-      'Міндетті емес. Өз exchangerate-api.com кілтіңізді енгізсеңіз, бағамдар '
-      'сол арқылы жүктеледі. Кілт құрылғыда шифрланып сақталады (Keychain / '
-      'Keystore).';
-  static const String apiKeyField = 'API кілті';
-  static const String apiKeySaved = 'Кілт шифрланып сақталған';
-  static const String apiKeyRemove = 'Кілтті жою';
-  static const String apiKeyInvalid =
-      'Кілт жарамсыз немесе сақталмады (әріптер мен сандар, 8-128 таңба)';
-  static const String ratesInvalidKey = 'API кілті қабылданбады';
-
-  static const String copyLink = 'Сілтемені көшіру';
-  static const String linkCopied = 'Сілтеме көшірілді';
-  static const String notFoundTitle = 'Бет табылмады';
-  static const String notFoundHint = 'Сілтеме ескірген немесе қате.';
-
-  static String confirmDeleteExpense(String title) =>
-      '«$title» шығысы жойылсын ба?';
-
+  // Worded so that no noun has to agree with the number.
   static String confirmDeleteCard(String name, int count) => count == 0
-      ? '«$name» картасы жойылсын ба?'
-      : '«$name» картасында $count шығыс бар. Оларды не істейміз?';
+      ? _pick(
+          '«$name» картасы жойылсын ба?',
+          'Удалить карту «$name»?',
+          'Delete the card “$name”?',
+        )
+      : _pick(
+          '«$name» картасында $count шығыс бар. Оларды не істейміз?',
+          'Расходов на карте «$name»: $count. Что с ними сделать?',
+          'Expenses on “$name”: $count. What should happen to them?',
+        );
 
-  static String confirmDeleteCategory(String name) =>
-      '«$name» санаты жойылсын ба?';
+  static String confirmDeleteCategory(String name) => _pick(
+    '«$name» санаты жойылсын ба?',
+    'Удалить категорию «$name»?',
+    'Delete the category “$name”?',
+  );
 
-  static String selectedOfTotal(int selected, int total) =>
-      '$selected / $total санат';
+  static String selectedOfTotal(int selected, int total) => _pick(
+    '$selected / $total санат',
+    'выбрано $selected из $total',
+    '$selected of $total selected',
+  );
+
+  /// The name to show: built-in categories are translated, the user's own
+  /// keep the name they typed.
+  static String categoryTitle(ExpenseCategory category) =>
+      switch (category.id) {
+        DefaultCategories.food => _pick('Тамақ', 'Еда', 'Food'),
+        DefaultCategories.transport => _pick('Көлік', 'Транспорт', 'Transport'),
+        DefaultCategories.shopping => _pick('Сауда', 'Покупки', 'Shopping'),
+        DefaultCategories.education => _pick(
+          'Білім',
+          'Образование',
+          'Education',
+        ),
+        DefaultCategories.entertainment => _pick(
+          'Ойын-сауық',
+          'Развлечения',
+          'Entertainment',
+        ),
+        DefaultCategories.travel => _pick('Саяхат', 'Путешествия', 'Travel'),
+        '' => uncategorized,
+        _ => category.name,
+      };
+
+  /// The description the user typed; empty when there is none.
+  ///
+  /// Earlier versions saved the Kazakh category name as the description of an
+  /// expense entered without one, so that text counts as empty too.
+  static String typedDescription(Expense expense) {
+    for (final category in DefaultCategories.create()) {
+      if (category.id == expense.categoryId &&
+          category.name == expense.description) {
+        return '';
+      }
+    }
+    return expense.description;
+  }
+
+  /// An expense's title: its description, or else its category's name.
+  static String expenseTitle(Expense expense, ExpenseCategory? category) {
+    final typed = typedDescription(expense);
+    if (typed.isNotEmpty) {
+      return typed;
+    }
+    return category == null ? uncategorized : categoryTitle(category);
+  }
+
+  static const List<String> _monthsKk = [
+    'қаңтар',
+    'ақпан',
+    'наурыз',
+    'сәуір',
+    'мамыр',
+    'маусым',
+    'шілде',
+    'тамыз',
+    'қыркүйек',
+    'қазан',
+    'қараша',
+    'желтоқсан',
+  ];
+
+  static const List<String> _monthsRu = [
+    'январь',
+    'февраль',
+    'март',
+    'апрель',
+    'май',
+    'июнь',
+    'июль',
+    'август',
+    'сентябрь',
+    'октябрь',
+    'ноябрь',
+    'декабрь',
+  ];
+
+  static const List<String> _monthsRuOfDay = [
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
+  ];
+
+  static const List<String> _monthsEn = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// The name of [month] (1-12) on its own, as in a heading.
+  static String monthName(int month) => switch (language) {
+    AppLanguage.kk => _monthsKk,
+    AppLanguage.ru => _monthsRu,
+    AppLanguage.en => _monthsEn,
+  }[month - 1];
+
+  /// The name of [month] after a day number; Russian changes its ending.
+  static String monthNameInDate(int month) =>
+      language == AppLanguage.ru ? _monthsRuOfDay[month - 1] : monthName(month);
 }
