@@ -2,7 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File tool/make_icons.ps1
 Add-Type -AssemblyName System.Drawing
 
-$teal = [System.Drawing.Color]::FromArgb(255, 0, 105, 92)
+$black = [System.Drawing.Color]::FromArgb(255, 17, 17, 19)
+$red = [System.Drawing.Color]::FromArgb(255, 215, 20, 47)
 $white = [System.Drawing.Color]::White
 
 function New-RoundRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
@@ -23,13 +24,13 @@ function Draw-Glyph($g, [float]$scale) {
     $g.TranslateTransform(-512, -512)
 
     $back = New-RoundRect 292 262 440 200 50
-    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 255, 255, 255))), $back)
+    $g.FillPath((New-Object System.Drawing.SolidBrush($red)), $back)
 
     $body = New-RoundRect 232 340 560 400 76
     $g.FillPath((New-Object System.Drawing.SolidBrush($white)), $body)
 
     $tab = New-RoundRect 600 462 220 168 56
-    $g.FillPath((New-Object System.Drawing.SolidBrush($teal)), $tab)
+    $g.FillPath((New-Object System.Drawing.SolidBrush($red)), $tab)
     $g.FillEllipse((New-Object System.Drawing.SolidBrush($white)), 652, 520, 52, 52)
     $g.ResetTransform()
 }
@@ -48,10 +49,10 @@ function Save-Image([string]$path, [scriptblock]$paint) {
 $dir = Join-Path (Get-Location) 'assets/icon'
 New-Item -ItemType Directory -Force $dir | Out-Null
 
-# Launcher icon: teal square with the wallet (the OS rounds the corners).
+# Launcher icon: black square with the wallet (the OS rounds the corners).
 Save-Image (Join-Path $dir 'icon.png') {
     param($g)
-    $g.Clear($teal)
+    $g.Clear($black)
     Draw-Glyph $g 1.0
 }
 
@@ -61,11 +62,11 @@ Save-Image (Join-Path $dir 'icon_foreground.png') {
     Draw-Glyph $g 0.62
 }
 
-# Launch screen logo: the rounded teal icon on a transparent background.
+# Launch screen logo: the rounded black icon on a transparent background.
 Save-Image (Join-Path $dir 'splash_logo.png') {
     param($g)
     $tile = New-RoundRect 112 112 800 800 190
-    $g.FillPath((New-Object System.Drawing.SolidBrush($teal)), $tile)
+    $g.FillPath((New-Object System.Drawing.SolidBrush($black)), $tile)
     $g.TranslateTransform(512, 512)
     $g.ScaleTransform(0.78, 0.78)
     $g.TranslateTransform(-512, -512)
