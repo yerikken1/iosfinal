@@ -7,6 +7,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../models/expense_category.dart';
 import '../../providers/finance_provider.dart';
 import '../../providers/theme_controller.dart';
+import '../../widgets/settings/api_key_section.dart';
 import '../../widgets/shared/category_avatar.dart';
 import '../../widgets/shared/confirm_dialog.dart';
 import '../../widgets/shared/content_width.dart';
@@ -101,6 +102,8 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.xl),
+            const ApiKeySection(),
             const SizedBox(height: AppSpacing.xl),
             const Text(AppStrings.privacy, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),

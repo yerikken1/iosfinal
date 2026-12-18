@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:pocket/app.dart';
 import 'package:pocket/services/exchange_rate_service.dart';
 import 'package:pocket/services/local_store.dart';
+import 'package:pocket/services/token_store.dart';
 
 import 'fixtures.dart';
 
@@ -25,6 +26,7 @@ Future<void> pumpApp(
   await tester.pumpWidget(
     PocketApp(
       store: store,
+      tokenStore: MemoryTokenStore(),
       ratesService: ExchangeRateService(
         client:
             client ??

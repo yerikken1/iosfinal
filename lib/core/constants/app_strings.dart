@@ -120,6 +120,18 @@ abstract final class AppStrings {
   static const String categoryInUse = 'Бұл санат шығыстарда қолданылады';
   static const String privacy = 'Құпиялылық';
 
+  static const String apiKeyTitle = 'Бағам API кілті';
+  static const String apiKeyHint =
+      'Міндетті емес. Өз exchangerate-api.com кілтіңізді енгізсеңіз, бағамдар '
+      'сол арқылы жүктеледі. Кілт құрылғыда шифрланып сақталады (Keychain / '
+      'Keystore).';
+  static const String apiKeyField = 'API кілті';
+  static const String apiKeySaved = 'Кілт шифрланып сақталған';
+  static const String apiKeyRemove = 'Кілтті жою';
+  static const String apiKeyInvalid =
+      'Кілт жарамсыз немесе сақталмады (әріптер мен сандар, 8-128 таңба)';
+  static const String ratesInvalidKey = 'API кілті қабылданбады';
+
   static const String copyLink = 'Сілтемені көшіру';
   static const String linkCopied = 'Сілтеме көшірілді';
   static const String notFoundTitle = 'Бет табылмады';

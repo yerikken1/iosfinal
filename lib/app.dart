@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'providers/api_key_controller.dart';
 import 'providers/finance_provider.dart';
 import 'providers/rates_provider.dart';
 import 'providers/stats_controller.dart';
@@ -10,25 +11,38 @@ import 'providers/theme_controller.dart';
 import 'routing/app_routes.dart';
 import 'services/exchange_rate_service.dart';
 import 'services/local_store.dart';
+import 'services/token_store.dart';
 
 /// The root widget: provides the shared state, the themes and the shell.
 class PocketApp extends StatelessWidget {
-  const PocketApp({super.key, required this.store, this.ratesService});
+  const PocketApp({
+    super.key,
+    required this.store,
+    this.ratesService,
+    this.tokenStore,
+  });
 
   final LocalStore store;
 
   /// Replaced in tests; the real service is created when this is null.
   final ExchangeRateService? ratesService;
 
+  /// Encrypted storage for the API key; replaced in tests.
+  final TokenStore? tokenStore;
+
   @override
   Widget build(BuildContext context) {
+    final tokens = tokenStore ?? SecureTokenStore();
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => FinanceProvider(store)),
         ChangeNotifierProvider(create: (_) => StatsController(store)),
         ChangeNotifierProvider(create: (_) => ThemeController(store)),
+        ChangeNotifierProvider(create: (_) => ApiKeyController(tokens)),
         ChangeNotifierProvider(
-          create: (_) => RatesProvider(ratesService ?? ExchangeRateService()),
+          create: (_) => RatesProvider(
+            ratesService ?? ExchangeRateService(tokens: tokens),
+          ),
         ),
       ],
       child: Consumer<ThemeController>(

@@ -33,6 +33,7 @@ class RatesScreen extends StatelessWidget {
           title: switch (provider.error) {
             RatesError.noInternet => AppStrings.ratesNoInternet,
             RatesError.timeout => AppStrings.ratesTimeout,
+            RatesError.invalidKey => AppStrings.ratesInvalidKey,
             _ => AppStrings.ratesServerError,
           },
           message: AppStrings.ratesErrorHint,

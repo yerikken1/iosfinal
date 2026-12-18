@@ -5,9 +5,10 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../models/exchange_rate.dart';
+import 'token_store.dart';
 
 /// Why the rates could not be loaded.
-enum RatesError { noInternet, timeout, server }
+enum RatesError { noInternet, timeout, server, invalidKey }
 
 class RatesException implements Exception {
   const RatesException(this.error);
@@ -15,17 +16,33 @@ class RatesException implements Exception {
   final RatesError error;
 }
 
-/// Downloads currency rates from the free ExchangeRate-API (no key needed).
+/// Downloads currency rates from ExchangeRate-API.
+///
+/// Without a token it uses the free open endpoint, which needs no key. When
+/// the user saved a personal API key (kept encrypted in the [TokenStore]) the
+/// keyed endpoint is used instead.
 class ExchangeRateService {
   ExchangeRateService({
     http.Client? client,
+    this.tokens,
     this.timeout = const Duration(seconds: 10),
   }) : _client = client ?? http.Client();
 
   final http.Client _client;
+
+  /// Where the optional API key is read from on every request.
+  final TokenStore? tokens;
   final Duration timeout;
 
-  static final Uri _url = Uri.parse('https://open.er-api.com/v6/latest/USD');
+  static final Uri _openUrl = Uri.parse(
+    'https://open.er-api.com/v6/latest/USD',
+  );
+
+  static Uri _keyedUrl(String key) => Uri(
+    scheme: 'https',
+    host: 'v6.exchangerate-api.com',
+    pathSegments: ['v6', key, 'latest', 'USD'],
+  );
 
   /// The currencies shown in the app, in display order.
   static const List<String> codes = [
@@ -41,12 +58,23 @@ class ExchangeRateService {
   /// Loads the current rates. Every failure is thrown as a [RatesException].
   Future<List<ExchangeRate>> fetchRates() async {
     try {
-      final response = await _client.get(_url).timeout(timeout);
+      final key = await tokens?.read();
+      final hasKey = key != null && key.isNotEmpty;
+      final response = await _client
+          .get(hasKey ? _keyedUrl(key) : _openUrl)
+          .timeout(timeout);
+      if (hasKey &&
+          (response.statusCode == 401 || response.statusCode == 403)) {
+        throw const RatesException(RatesError.invalidKey);
+      }
       if (response.statusCode != 200) {
         throw const RatesException(RatesError.server);
       }
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-      final rates = body['rates'] as Map<String, dynamic>;
+      // The open endpoint calls the table "rates", the keyed one
+      // "conversion_rates".
+      final rates =
+          (body['rates'] ?? body['conversion_rates']) as Map<String, dynamic>;
       return [for (final code in codes) ExchangeRate.fromJson(code, rates)];
     } on SocketException {
       // No network: Wi-Fi is off, airplane mode, DNS failure.

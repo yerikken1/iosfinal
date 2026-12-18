@@ -31,6 +31,14 @@ class RatesProvider extends ChangeNotifier {
     }
   }
 
+  /// Downloads the rates again after the API key changed, but only when the
+  /// rates tab was opened before; otherwise nothing is shown yet.
+  void reloadIfStarted() {
+    if (_started) {
+      load();
+    }
+  }
+
   /// Shows the loading indicator and downloads the rates. Also used by Retry.
   Future<void> load() {
     _status = RatesStatus.loading;
