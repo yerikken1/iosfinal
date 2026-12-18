@@ -120,6 +120,11 @@ abstract final class AppStrings {
   static const String categoryInUse = 'Бұл санат шығыстарда қолданылады';
   static const String privacy = 'Құпиялылық';
 
+  static const String copyLink = 'Сілтемені көшіру';
+  static const String linkCopied = 'Сілтеме көшірілді';
+  static const String notFoundTitle = 'Бет табылмады';
+  static const String notFoundHint = 'Сілтеме ескірген немесе қате.';
+
   static String confirmDeleteExpense(String title) =>
       '«$title» шығысы жойылсын ба?';
 

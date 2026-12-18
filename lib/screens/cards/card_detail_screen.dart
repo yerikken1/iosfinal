@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -8,6 +9,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
+import '../../routing/app_routes.dart';
 import '../../services/analytics_service.dart';
 import '../../widgets/cards/bank_card_view.dart';
 import '../../widgets/cards/card_category_breakdown.dart';
@@ -42,6 +44,16 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
 
   void _shiftMonth(int delta) {
     setState(() => _month = DateTime(_month.year, _month.month + delta));
+  }
+
+  Future<void> _copyLink(String cardId) async {
+    await Clipboard.setData(ClipboardData(text: AppRoutes.cardLink(cardId)));
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text(AppStrings.linkCopied)));
   }
 
   Future<void> _delete() async {
@@ -79,6 +91,11 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       appBar: AppBar(
         title: Text(card.cardName),
         actions: [
+          IconButton(
+            tooltip: AppStrings.copyLink,
+            icon: const Icon(Icons.link),
+            onPressed: () => _copyLink(card.id),
+          ),
           IconButton(
             tooltip: AppStrings.edit,
             icon: const Icon(Icons.edit_outlined),

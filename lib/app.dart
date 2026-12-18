@@ -7,7 +7,7 @@ import 'providers/finance_provider.dart';
 import 'providers/rates_provider.dart';
 import 'providers/stats_controller.dart';
 import 'providers/theme_controller.dart';
-import 'screens/shell/app_shell.dart';
+import 'routing/app_routes.dart';
 import 'services/exchange_rate_service.dart';
 import 'services/local_store.dart';
 
@@ -38,7 +38,9 @@ class PocketApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: theme.mode,
-          home: const AppShell(),
+          onGenerateInitialRoutes: AppRoutes.onGenerateInitialRoutes,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
+          onUnknownRoute: AppRoutes.onUnknownRoute,
         ),
       ),
     );
