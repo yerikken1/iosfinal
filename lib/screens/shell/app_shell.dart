@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../providers/finance_provider.dart';
 import '../../providers/locale_controller.dart';
 import '../../providers/rates_provider.dart';
 import '../../widgets/shared/expenses_badge.dart';
@@ -37,6 +38,15 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final language = context.watch<LocaleController>().language;
+    // Cards show their balance in other currencies, so the rates are needed
+    // as soon as there is a card.
+    if (context.select<FinanceProvider, bool>((f) => f.cards.isNotEmpty)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<RatesProvider>().updateOnce();
+        }
+      });
+    }
 
     return Scaffold(
       // The key rebuilds every tab in the new language, const widgets too.

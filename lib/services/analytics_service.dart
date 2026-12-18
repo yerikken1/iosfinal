@@ -152,6 +152,27 @@ abstract final class AnalyticsService {
     );
   }
 
+  /// Income minus expenses; every record must be in the same currency.
+  static double net(Iterable<Expense> records) =>
+      sumMoney(records.map((record) => record.signedAmount));
+
+  /// Income minus expenses, separately for each currency the records are in.
+  static Map<String, double> netByCurrency(
+    Iterable<Expense> records,
+    String? Function(Expense) currencyOf,
+  ) {
+    final entered = <String, List<double>>{};
+    for (final record in records) {
+      final currency = currencyOf(record);
+      if (currency != null) {
+        entered.putIfAbsent(currency, () => []).add(record.signedAmount);
+      }
+    }
+    return {
+      for (final entry in entered.entries) entry.key: sumMoney(entry.value),
+    };
+  }
+
   /// Total spent in [month] on the cards in [cardIds] (null means all).
   static double monthTotal({
     required List<Expense> expenses,

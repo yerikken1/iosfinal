@@ -50,6 +50,7 @@ class PocketApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => RatesProvider(
             ratesService ?? ExchangeRateService(tokens: tokens),
+            store,
           ),
         ),
       ],

@@ -25,6 +25,7 @@ class LocalStore {
   static const String _cardFilterKey = 'stats_card_filter';
   static const String _hiddenCategoriesKey = 'stats_hidden_categories';
   static const String _currencyKey = 'stats_currency';
+  static const String _ratesKey = 'rates_cache';
 
   List<BankCard> loadCards() =>
       _readList(_cardsKey, BankCard.fromJson) ?? const [];
@@ -87,6 +88,33 @@ class LocalStore {
 
   Future<void> saveStatsCurrency(String currency) =>
       _prefs.setString(_currencyKey, currency);
+
+  /// The last downloaded rates (tenge per unit) and when they arrived; null
+  /// when none were saved or the saved text cannot be read.
+  ({Map<String, double> tengePerUnit, DateTime date})? loadRates() {
+    final raw = _prefs.getString(_ratesKey);
+    if (raw == null) {
+      return null;
+    }
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      return (
+        tengePerUnit: {
+          for (final entry in (json['rates'] as Map<String, dynamic>).entries)
+            entry.key: (entry.value as num).toDouble(),
+        },
+        date: DateTime.parse(json['date'] as String),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> saveRates(Map<String, double> tengePerUnit, DateTime date) =>
+      _prefs.setString(
+        _ratesKey,
+        jsonEncode({'date': date.toIso8601String(), 'rates': tengePerUnit}),
+      );
 
   /// Decodes a saved list item by item, so one malformed entry is skipped
   /// instead of losing the whole list.

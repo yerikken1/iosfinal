@@ -50,6 +50,9 @@ class Expense {
   /// Null means the currency of the card, as in data saved by older versions.
   final String? currency;
 
+  /// What the record does to a balance: income adds, an expense takes away.
+  double get signedAmount => kind == EntryKind.income ? amount : -amount;
+
   Expense copyWith({
     String? cardId,
     String? categoryId,
