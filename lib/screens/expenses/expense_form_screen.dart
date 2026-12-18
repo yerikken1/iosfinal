@@ -153,13 +153,17 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _cardId,
                 decoration: const InputDecoration(labelText: AppStrings.card),
                 items: [
                   for (final card in finance.cards)
                     DropdownMenuItem(
                       value: card.id,
-                      child: Text('${card.cardName} · ${card.currency}'),
+                      child: Text(
+                        '${card.cardName} · ${card.currency}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (value) => setState(() => _cardId = value),
@@ -193,6 +197,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _categoryId,
                 decoration: const InputDecoration(
                   labelText: AppStrings.category,
@@ -205,7 +210,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                         children: [
                           CategoryAvatar(category: category, size: 28),
                           const SizedBox(width: AppSpacing.md),
-                          Text(category.name),
+                          Flexible(
+                            child: Text(
+                              category.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),

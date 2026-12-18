@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -32,8 +34,11 @@ class BankCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The card grows with the system font size, so large text still fits.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
     return SizedBox(
-      height: AppConstants.bankCardHeight,
+      height: AppConstants.bankCardHeight * math.max(1, textScale),
       child: Card(
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(
@@ -102,7 +107,11 @@ class BankCardView extends StatelessWidget {
           ],
         ),
         const Spacer(),
-        Text(caption, style: AppTextStyles.onCardCaption),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(caption, style: AppTextStyles.onCardCaption),
+        ),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
