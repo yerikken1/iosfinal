@@ -249,10 +249,15 @@ abstract final class AppStrings {
     'Выберите категорию для диаграммы',
     'Choose a category for the chart',
   );
-  static String get mixedCurrencies => _pick(
-    'Карталар әртүрлі валютада. Сомалар айырбастаусыз, валюта бойынша бөлек есептеледі.',
-    'Карты в разных валютах. Суммы считаются отдельно по каждой валюте, без конвертации.',
-    'Cards use different currencies. Amounts are counted per currency, without conversion.',
+  static String convertedNote(String code) => _pick(
+    'Басқа валютадағы сомалар бүгінгі бағаммен $code валютасына есептелген.',
+    'Суммы в других валютах пересчитаны в $code по сегодняшнему курсу.',
+    'Amounts in other currencies are converted to $code at today\'s rate.',
+  );
+  static String get noIncomeMonth => _pick(
+    'Бұл айда кіріс жоқ',
+    'В этом месяце доходов нет',
+    'No income this month',
   );
   static String get categoriesTitle =>
       _pick('Санаттар', 'Категории', 'Categories');

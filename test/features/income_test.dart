@@ -4,6 +4,10 @@ import 'package:pocket/core/constants/app_strings.dart';
 import 'package:pocket/core/utils/formatters.dart';
 import 'package:pocket/models/default_categories.dart';
 import 'package:pocket/providers/finance_provider.dart';
+import 'package:pocket/models/entry_kind.dart';
+import 'package:pocket/widgets/cards/monthly_bar_chart.dart';
+import 'package:pocket/widgets/statistics/category_donut_chart.dart';
+import 'package:pocket/screens/statistics/statistics_screen.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump_app.dart';
@@ -49,5 +53,55 @@ void main() {
     expect(restored.incomes.single.categoryId, DefaultCategories.salary);
     expect(restored.currencyOf(restored.incomes.single), 'USD');
     expect(restored.expenses, isEmpty);
+  });
+
+  testWidgets('statistics draw income on its own, in a chosen currency', (
+    tester,
+  ) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    finance.addExpense(
+      cardId: card.id,
+      categoryId: DefaultCategories.salary,
+      amount: 96000,
+      description: '',
+      date: DateTime.now(),
+      notes: '',
+      kind: EntryKind.income,
+    );
+    await pumpApp(tester, store);
+    await openTab(tester, AppStrings.tabStatistics);
+
+    // Nothing was spent, so the expense side is empty.
+    expect(find.text(AppStrings.noDataMonth), findsOneWidget);
+    expect(find.byType(CategoryDonutChart), findsNothing);
+
+    await tester.tap(find.text(AppStrings.kindIncome));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryDonutChart), findsOneWidget);
+    expect(find.text(formatMoney(96000)), findsWidgets);
+
+    await tester.tap(find.text(r'USD $'));
+    await tester.pumpAndSettle();
+    expect(find.text(formatMoney(200, currency: 'USD')), findsWidgets);
+
+    await tester.scrollUntilVisible(
+      find.byType(MonthlyBarChart),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(StatisticsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.byType(MonthlyBarChart), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

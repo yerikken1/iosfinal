@@ -3,11 +3,16 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/constants/currencies.dart';
+import '../models/entry_kind.dart';
+import '../models/expense.dart';
 import '../services/analytics_service.dart';
+import '../services/currency_converter.dart';
 import '../services/local_store.dart';
 import 'finance_provider.dart';
 
-/// The statistics screen's choices: month, card filter and chart categories.
+/// The statistics screen's choices: expenses or income, month, card filter,
+/// currency and chart categories.
 ///
 /// It holds only the selection. The numbers come from [AnalyticsService]
 /// every time, so they follow the expenses in [FinanceProvider] by themselves.
@@ -26,6 +31,15 @@ class StatsController extends ChangeNotifier {
   String? _cardFilter;
   Set<String> _hiddenCategoryIds;
   String? _currency;
+  EntryKind _kind = EntryKind.expense;
+
+  /// Whether the spending or the income is shown.
+  EntryKind get kind => _kind;
+
+  void selectKind(EntryKind kind) {
+    _kind = kind;
+    notifyListeners();
+  }
 
   /// The first day of the month being shown.
   DateTime get month => _month;
@@ -60,38 +74,28 @@ class StatsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Currencies of the cards that "All cards" would combine.
-  List<String> currencies(FinanceProvider finance) {
-    final codes = <String>[];
-    for (final card in finance.cards) {
-      if (!codes.contains(card.currency)) {
-        codes.add(card.currency);
-      }
-    }
-    return codes;
+  /// The currency shared by every card in view; null when they differ.
+  String? _cardsCurrency(FinanceProvider finance) {
+    final ids = scopeCardIds(finance);
+    final codes = {
+      for (final card in finance.cards)
+        if (ids.contains(card.id)) card.currency,
+    };
+    return codes.length == 1 ? codes.single : null;
   }
 
-  /// Whether the user must pick one currency, since amounts are never
-  /// converted or added across currencies.
-  bool needsCurrencyChoice(FinanceProvider finance) =>
-      cardFilter(finance) == null && currencies(finance).length > 1;
+  /// The currencies the numbers can be shown in.
+  List<String> currencies(FinanceProvider finance) =>
+      Currency.withAccountCodes(_cardsCurrency(finance));
 
-  /// The currency the numbers on screen are in.
+  /// The currency the numbers on screen are in: the chosen one, or else the
+  /// cards' own, or else tenge.
   String currency(FinanceProvider finance) {
-    final filterId = cardFilter(finance);
-    if (filterId != null) {
-      return finance.cardById(filterId)!.currency;
+    final chosen = _currency;
+    if (chosen != null && currencies(finance).contains(chosen)) {
+      return chosen;
     }
-    final codes = currencies(finance);
-    if (codes.isEmpty) {
-      return AppConstants.defaultCurrency;
-    }
-    if (_currency != null && codes.contains(_currency)) {
-      return _currency!;
-    }
-    return codes.contains(AppConstants.defaultCurrency)
-        ? AppConstants.defaultCurrency
-        : codes.first;
+    return _cardsCurrency(finance) ?? AppConstants.defaultCurrency;
   }
 
   void selectCurrency(String currency) {
@@ -100,17 +104,13 @@ class StatsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The ids of the cards whose expenses are counted right now.
+  /// The ids of the cards whose records are counted right now.
   Set<String> scopeCardIds(FinanceProvider finance) {
     final filterId = cardFilter(finance);
     if (filterId != null) {
       return {filterId};
     }
-    final code = currency(finance);
-    return {
-      for (final card in finance.cards)
-        if (card.currency == code) card.id,
-    };
+    return {for (final card in finance.cards) card.id};
   }
 
   bool isCategorySelected(String categoryId) =>
@@ -126,8 +126,9 @@ class StatsController extends ChangeNotifier {
 
   void selectAllCategories() => _setHidden({});
 
+  /// Switches off the given categories; the other side's choice stays.
   void clearCategories(Iterable<String> allCategoryIds) =>
-      _setHidden(allCategoryIds.toSet());
+      _setHidden({..._hiddenCategoryIds, ...allCategoryIds});
 
   void _setHidden(Set<String> ids) {
     _hiddenCategoryIds = ids;
@@ -135,13 +136,30 @@ class StatsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The month's spending by category for the current card filter.
-  AnalyticsSummary summary(FinanceProvider finance) {
+  /// The expenses or income of the cards in view, converted to [currency];
+  /// null while a needed rate is unknown.
+  List<Expense>? records(
+    FinanceProvider finance,
+    CurrencyConverter converter,
+  ) {
+    final ids = scopeCardIds(finance);
+    final all = _kind == EntryKind.income ? finance.incomes : finance.expenses;
+    return converter.convertAll(
+      all.where((record) => ids.contains(record.cardId)),
+      currency(finance),
+      finance.currencyOf,
+    );
+  }
+
+  /// The month's [records] by category for the current card filter.
+  AnalyticsSummary summary(
+    FinanceProvider finance, {
+    CurrencyConverter converter = const CurrencyConverter({}),
+  }) {
     return AnalyticsService.summarize(
-      expenses: finance.expenses,
-      categories: finance.categories,
+      expenses: records(finance, converter) ?? const [],
+      categories: finance.categoriesOf(_kind),
       month: _month,
-      cardIds: scopeCardIds(finance),
       hiddenCategoryIds: _hiddenCategoryIds,
     );
   }

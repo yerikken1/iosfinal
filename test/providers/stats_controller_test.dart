@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/models/default_categories.dart';
+import 'package:pocket/models/entry_kind.dart';
 import 'package:pocket/providers/finance_provider.dart';
 import 'package:pocket/providers/stats_controller.dart';
+import 'package:pocket/services/currency_converter.dart';
 import 'package:pocket/services/local_store.dart';
 
 import '../support/fixtures.dart';
@@ -160,22 +162,54 @@ void main() {
       );
     });
 
-    test('All Cards never adds KZT and USD together', () {
-      expect(stats.needsCurrencyChoice(finance), isTrue);
+    const converter = CurrencyConverter({'USD': 480, 'EUR': 600});
+
+    double? total() => stats.records(finance, converter) == null
+        ? null
+        : stats.summary(finance, converter: converter).fullTotal;
+
+    test('All Cards is shown in any of the three currencies', () {
+      expect(stats.currencies(finance), ['KZT', 'USD', 'EUR']);
       expect(stats.currency(finance), 'KZT');
-      expect(stats.summary(finance).fullTotal, 97500);
+      expect(total(), 97500 + 40 * 480);
 
       stats.selectCurrency('USD');
-      expect(stats.summary(finance).fullTotal, 40);
+      // Each record is rounded to cents, then they are added.
+      expect(total(), 243.12);
     });
 
-    test('a single card uses its own currency and needs no choice', () {
+    test('a single card starts in its own currency', () {
       final usdCard = finance.cards.firstWhere((c) => c.currency == 'USD');
 
       stats.selectCard(usdCard.id);
 
-      expect(stats.needsCurrencyChoice(finance), isFalse);
       expect(stats.currency(finance), 'USD');
+      expect(total(), 40);
+    });
+
+    test('without a rate there are no figures, not partial ones', () {
+      expect(stats.records(finance, const CurrencyConverter({})), isNull);
+    });
+
+    test('income is counted apart from the expenses', () {
+      finance.addExpense(
+        cardId: example.kaspi.id,
+        categoryId: DefaultCategories.salary,
+        amount: 1000,
+        description: '',
+        date: DateTime(2026, 10, 9),
+        notes: '',
+        kind: EntryKind.income,
+      );
+      expect(total(), 97500 + 40 * 480);
+
+      stats.selectKind(EntryKind.income);
+
+      expect(total(), 1000);
+      expect(
+        stats.summary(finance, converter: converter).shares.single.category.id,
+        DefaultCategories.salary,
+      );
     });
   });
 }
