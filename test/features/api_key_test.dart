@@ -179,7 +179,7 @@ void main() {
     ) async {
       final store = await createStore();
       final tokens = MemoryTokenStore();
-      await tester.binding.setSurfaceSize(const Size(360, 1200));
+      await tester.binding.setSurfaceSize(const Size(360, 2000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(PocketApp(store: store, tokenStore: tokens));
       await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
     ) async {
       final store = await createStore();
       final tokens = MemoryTokenStore();
-      await tester.binding.setSurfaceSize(const Size(360, 1200));
+      await tester.binding.setSurfaceSize(const Size(360, 2000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(PocketApp(store: store, tokenStore: tokens));
       await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
           200,
         );
       });
-      await tester.binding.setSurfaceSize(const Size(360, 1200));
+      await tester.binding.setSurfaceSize(const Size(360, 2000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         PocketApp(
