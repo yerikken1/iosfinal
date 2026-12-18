@@ -218,7 +218,10 @@ class _Dashboard extends StatelessWidget {
       onToggle: (id) => context.read<StatsController>().toggleCategory(id),
       onSelectAll: () => context.read<StatsController>().selectAllCategories(),
       onClear: () => context.read<StatsController>().clearCategories(
-        context.read<FinanceProvider>().categories.map((c) => c.id),
+        context
+            .read<FinanceProvider>()
+            .categoriesOf(isIncome ? EntryKind.income : EntryKind.expense)
+            .map((c) => c.id),
       ),
     );
 

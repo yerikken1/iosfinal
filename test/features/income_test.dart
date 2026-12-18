@@ -104,4 +104,42 @@ void main() {
     expect(find.byType(MonthlyBarChart), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('clearing the income categories leaves the expense chart alone', (
+    tester,
+  ) async {
+    final store = await createStore();
+    final finance = FinanceProvider(store);
+    final card = finance.addCard(
+      cardName: 'Kaspi Gold',
+      bankName: '',
+      colorValue: 0xFFE53935,
+      currency: 'KZT',
+    );
+    for (final kind in EntryKind.values) {
+      finance.addExpense(
+        cardId: card.id,
+        categoryId: kind == EntryKind.income
+            ? DefaultCategories.salary
+            : DefaultCategories.food,
+        amount: 1000,
+        description: '',
+        date: DateTime.now(),
+        notes: '',
+        kind: kind,
+      );
+    }
+    await pumpApp(tester, store, size: const Size(360, 1600));
+    await openTab(tester, AppStrings.tabStatistics);
+
+    await tester.tap(find.text(AppStrings.kindIncome));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.clearAll));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.noCategorySelected), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.kindExpense));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryDonutChart), findsOneWidget);
+  });
 }
