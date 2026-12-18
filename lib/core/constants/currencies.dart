@@ -13,6 +13,15 @@ class Currency {
     Currency('RUB', '₽'),
   ];
 
+  /// The currencies amounts are entered in and shown in.
+  static const List<String> accountCodes = ['KZT', 'USD', 'EUR'];
+
+  /// [accountCodes], plus [extra] when it is another currency (a ruble card).
+  static List<String> withAccountCodes(String? extra) => [
+    ...accountCodes,
+    if (extra != null && !accountCodes.contains(extra)) extra,
+  ];
+
   /// The symbol for [code], or the code itself when it is unknown.
   static String symbolOf(String code) {
     for (final currency in all) {

@@ -7,6 +7,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/debouncer.dart';
 import '../../core/utils/formatters.dart';
+import '../../models/entry_kind.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 import '../../services/analytics_service.dart';
@@ -17,7 +18,8 @@ import '../../widgets/shared/content_width.dart';
 import '../../widgets/shared/empty_state.dart';
 import '../../widgets/shared/expense_tile.dart';
 
-/// Lists every expense of every card, filterable by card, category and date.
+/// Lists the expenses or the income of every card, filterable by card,
+/// category and date.
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
 
@@ -26,6 +28,7 @@ class ExpensesScreen extends StatefulWidget {
 }
 
 class _ExpensesScreenState extends State<ExpensesScreen> {
+  EntryKind _kind = EntryKind.expense;
   String? _cardId;
   String? _categoryId;
   DateTimeRange? _dateRange;
@@ -64,8 +67,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final cardId = _cardId != null && finance.cardById(_cardId!) != null
         ? _cardId
         : null;
+    final isIncome = _kind == EntryKind.income;
     final visible = AnalyticsService.filter(
-      finance.expenses,
+      isIncome ? finance.incomes : finance.expenses,
       cardId: cardId,
       categoryId: _categoryId,
       from: _dateRange?.start,
@@ -83,17 +87,49 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         _query.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppStrings.tabExpenses)),
+      appBar: AppBar(
+        title: Text(
+          isIncome ? AppStrings.tabIncomes : AppStrings.tabExpenses,
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
-        onPressed: () => openExpenseForm(context, cardId: cardId),
+        onPressed: () =>
+            openExpenseForm(context, cardId: cardId, kind: _kind),
         icon: const Icon(Icons.add),
-        label: Text(AppStrings.addExpense),
+        label: Text(isIncome ? AppStrings.addIncome : AppStrings.addExpense),
       ),
       body: ContentWidth(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                0,
+              ),
+              child: SegmentedButton<EntryKind>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: EntryKind.expense,
+                    label: Text(AppStrings.tabExpenses),
+                  ),
+                  ButtonSegment(
+                    value: EntryKind.income,
+                    label: Text(AppStrings.tabIncomes),
+                  ),
+                ],
+                selected: {_kind},
+                // Each side has its own categories, so that filter resets.
+                onSelectionChanged: (kinds) => setState(() {
+                  _kind = kinds.first;
+                  _categoryId = null;
+                }),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -116,7 +152,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               ),
               child: ExpenseFilterBar(
                 cards: finance.cards,
-                categories: finance.categories,
+                categories: finance.categoriesOf(_kind),
                 cardId: cardId,
                 categoryId: _categoryId,
                 dateRange: _dateRange,
@@ -135,8 +171,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               child: visible.isEmpty
                   ? EmptyState(
                       icon: Icons.receipt_long,
-                      title: AppStrings.noExpenses,
-                      message: AppStrings.noExpensesHint,
+                      title: isIncome
+                          ? AppStrings.noIncomes
+                          : AppStrings.noExpenses,
+                      message: isIncome
+                          ? AppStrings.noIncomesHint
+                          : AppStrings.noExpensesHint,
                       action: hasFilter
                           ? TextButton(
                               onPressed: () {

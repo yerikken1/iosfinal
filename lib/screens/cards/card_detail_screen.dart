@@ -76,6 +76,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     }
 
     final expenses = finance.expensesForCard(card.id);
+    final history = finance.entriesForCard(card.id);
     final summary = AnalyticsService.summarize(
       expenses: expenses,
       categories: finance.categories,
@@ -117,7 +118,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         heroTag: null,
         onPressed: () => openExpenseForm(context, cardId: card.id),
         icon: const Icon(Icons.add),
-        label: Text(AppStrings.addExpense),
+        label: Text(AppStrings.add),
       ),
       body: ContentWidth(
         child: ListView(
@@ -158,10 +159,10 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
             const SizedBox(height: AppSpacing.xl),
             Text(AppStrings.history, style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.sm),
-            if (expenses.isEmpty)
+            if (history.isEmpty)
               Text(AppStrings.noExpensesOnCard)
             else
-              for (final expense in expenses)
+              for (final expense in history)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _HistoryTile(expense: expense),

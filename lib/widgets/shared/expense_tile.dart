@@ -6,11 +6,12 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/bank_card.dart';
+import '../../models/entry_kind.dart';
 import '../../models/expense.dart';
 import '../../models/expense_category.dart';
 import 'category_avatar.dart';
 
-/// One expense as a card: category icon, title, card and date, amount, menu.
+/// One expense or income as a card: category icon, title, card and date, amount, menu.
 ///
 /// A [category] or [card] that can no longer be found is shown as
 /// "uncategorized" or with a "?" instead of a currency, so the expense never vanishes
@@ -34,6 +35,10 @@ class ExpenseTile extends StatelessWidget {
 
   /// Hide the card name where every row belongs to the same card.
   final bool showCard;
+
+  String get _currency => card == null
+      ? AppConstants.unknownCurrency
+      : expense.currency ?? card!.currency;
 
   @override
   Widget build(BuildContext context) {
@@ -87,10 +92,8 @@ class ExpenseTile extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    formatMoney(
-                      expense.amount,
-                      currency: card?.currency ?? AppConstants.unknownCurrency,
-                    ),
+                    '${expense.kind == EntryKind.income ? '+' : ''}'
+                    '${formatMoney(expense.amount, currency: _currency)}',
                     style: AppTextStyles.amount,
                   ),
                 ),

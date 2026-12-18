@@ -26,6 +26,31 @@ abstract final class AppStrings {
 
   static String get tabCards => _pick('Карталар', 'Карты', 'Cards');
   static String get tabExpenses => _pick('Шығыстар', 'Расходы', 'Expenses');
+  static String get tabIncomes => _pick('Кірістер', 'Доходы', 'Income');
+  static String get kindExpense => _pick('Шығыс', 'Расход', 'Expense');
+  static String get kindIncome => _pick('Кіріс', 'Доход', 'Income');
+  static String get addIncome =>
+      _pick('Кіріс қосу', 'Добавить доход', 'Add income');
+  static String get editIncome =>
+      _pick('Кірісті өңдеу', 'Изменить доход', 'Edit income');
+  static String get deleteIncomeTitle =>
+      _pick('Кірісті жою', 'Удаление дохода', 'Delete income');
+  static String get noIncomes =>
+      _pick('Кіріс табылмады', 'Доходы не найдены', 'No income found');
+  static String get noIncomesHint => _pick(
+    'Сүзгіні өзгертіңіз немесе кіріс қосыңыз.',
+    'Измените фильтр или добавьте доход.',
+    'Change the filter or add income.',
+  );
+  static String get incomeDescriptionHint =>
+      _pick('Мысалы, айлық', 'Например, зарплата', 'For example, salary');
+  static String get incomeCategoriesTitle =>
+      _pick('Кіріс санаттары', 'Категории доходов', 'Income categories');
+  static String confirmDeleteIncome(String title) => _pick(
+    '«$title» кірісі жойылсын ба?',
+    'Удалить доход «$title»?',
+    'Delete the income “$title”?',
+  );
   static String get tabStatistics =>
       _pick('Статистика', 'Статистика', 'Statistics');
   static String get tabRates => _pick('Бағамдар', 'Курсы', 'Rates');
@@ -77,9 +102,9 @@ abstract final class AppStrings {
   static String get cardColor => _pick('Түс', 'Цвет', 'Color');
   static String get currency => _pick('Валюта', 'Валюта', 'Currency');
   static String get currencyLockedHint => _pick(
-    'Шотта шығыстар бар, валютаны өзгертуге болмайды',
-    'На карте есть расходы, валюту изменить нельзя',
-    'The card has expenses, so its currency cannot change',
+    'Картада жазбалар бар, валютаны өзгертуге болмайды',
+    'На карте есть записи, валюту изменить нельзя',
+    'The card has records, so its currency cannot change',
   );
   static String get noCards =>
       _pick('Әлі карта жоқ', 'Карт пока нет', 'No cards yet');
@@ -106,14 +131,14 @@ abstract final class AppStrings {
   static String get deleteCardTitle =>
       _pick('Картаны жою', 'Удаление карты', 'Delete card');
   static String get deleteCardWithExpenses => _pick(
-    'Картамен бірге шығыстарын жою',
-    'Удалить вместе с расходами',
-    'Delete its expenses too',
+    'Картамен бірге жазбаларын жою',
+    'Удалить вместе с записями',
+    'Delete its records too',
   );
   static String get moveExpenses => _pick(
-    'Шығыстарды басқа картаға көшіру',
-    'Перенести расходы на другую карту',
-    'Move expenses to another card',
+    'Жазбаларды басқа картаға көшіру',
+    'Перенести записи на другую карту',
+    'Move records to another card',
   );
   static String get moveTo =>
       _pick('Көшірілетін карта', 'Карта для переноса', 'Move to card');
@@ -128,9 +153,9 @@ abstract final class AppStrings {
     'At this rate an amount becomes zero or too large',
   );
   static String get noExpensesOnCard => _pick(
-    'Бұл картада шығыс жоқ.',
-    'По этой карте нет расходов.',
-    'This card has no expenses.',
+    'Бұл картада жазба жоқ.',
+    'По этой карте нет записей.',
+    'This card has no records.',
   );
 
   static String get addExpense =>
@@ -230,7 +255,7 @@ abstract final class AppStrings {
       _pick('Келесі ай', 'Следующий месяц', 'Next month');
 
   static String get history =>
-      _pick('Шығыстар тарихы', 'История расходов', 'Expense history');
+      _pick('Тарих', 'История', 'History');
   static String get breakdown =>
       _pick('Санаттар бойынша', 'По категориям', 'By category');
   static String get lastMonths =>
@@ -324,9 +349,9 @@ abstract final class AppStrings {
           'Delete the card “$name”?',
         )
       : _pick(
-          '«$name» картасында $count шығыс бар. Оларды не істейміз?',
-          'Расходов на карте «$name»: $count. Что с ними сделать?',
-          'Expenses on “$name”: $count. What should happen to them?',
+          '«$name» картасында $count жазба бар. Оларды не істейміз?',
+          'Записей на карте «$name»: $count. Что с ними сделать?',
+          'Records on “$name”: $count. What should happen to them?',
         );
 
   static String confirmDeleteCategory(String name) => _pick(
@@ -359,6 +384,19 @@ abstract final class AppStrings {
           'Entertainment',
         ),
         DefaultCategories.travel => _pick('Саяхат', 'Путешествия', 'Travel'),
+        DefaultCategories.salary => _pick('Жалақы', 'Зарплата', 'Salary'),
+        DefaultCategories.scholarship => _pick(
+          'Стипендия',
+          'Стипендия',
+          'Scholarship',
+        ),
+        DefaultCategories.transfer => _pick('Аударым', 'Перевод', 'Transfer'),
+        DefaultCategories.gift => _pick('Сыйлық', 'Подарок', 'Gift'),
+        DefaultCategories.otherIncome => _pick(
+          'Басқа кіріс',
+          'Другой доход',
+          'Other income',
+        ),
         '' => uncategorized,
         _ => category.name,
       };

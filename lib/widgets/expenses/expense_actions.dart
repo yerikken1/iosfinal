@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../models/entry_kind.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 import '../../screens/cards/card_form_screen.dart';
 import '../../screens/expenses/expense_form_screen.dart';
 import '../shared/confirm_dialog.dart';
 
-/// Opens the expense form for a new expense, or for [expense] if given.
+/// Opens the form for a new record of [kind], or for [expense] if given.
 ///
-/// A new expense needs a card, so without one the user is sent to add a card.
+/// A new record needs a card, so without one the user is sent to add a card.
 Future<void> openExpenseForm(
   BuildContext context, {
   Expense? expense,
   String? cardId,
+  EntryKind kind = EntryKind.expense,
 }) async {
   final finance = context.read<FinanceProvider>();
   if (expense == null && finance.cards.isEmpty) {
@@ -33,8 +35,11 @@ Future<void> openExpenseForm(
   await Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) =>
-          ExpenseFormScreen(expense: expense, initialCardId: cardId),
+      builder: (_) => ExpenseFormScreen(
+        expense: expense,
+        initialCardId: cardId,
+        initialKind: kind,
+      ),
     ),
   );
 }
@@ -45,15 +50,19 @@ Future<void> deleteExpenseWithConfirm(
   Expense expense,
 ) async {
   final finance = context.read<FinanceProvider>();
+  final isIncome = expense.kind == EntryKind.income;
+  final title = AppStrings.expenseTitle(
+    expense,
+    finance.categoryById(expense.categoryId),
+  );
   final confirmed = await confirmDelete(
     context,
-    title: AppStrings.deleteExpenseTitle,
-    message: AppStrings.confirmDeleteExpense(
-      AppStrings.expenseTitle(
-        expense,
-        finance.categoryById(expense.categoryId),
-      ),
-    ),
+    title: isIncome
+        ? AppStrings.deleteIncomeTitle
+        : AppStrings.deleteExpenseTitle,
+    message: isIncome
+        ? AppStrings.confirmDeleteIncome(title)
+        : AppStrings.confirmDeleteExpense(title),
   );
   if (confirmed) {
     finance.deleteExpense(expense.id);

@@ -6,16 +6,25 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/currencies.dart';
 import '../../core/utils/formatters.dart';
+import '../../models/entry_kind.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 import '../../widgets/shared/category_avatar.dart';
 import '../../widgets/shared/new_category_dialog.dart';
 
-/// A form to add an expense, or to edit [expense] when one is given.
+/// A form to add an expense or income, or to edit [expense] when one is given.
 class ExpenseFormScreen extends StatefulWidget {
-  const ExpenseFormScreen({super.key, this.expense, this.initialCardId});
+  const ExpenseFormScreen({
+    super.key,
+    this.expense,
+    this.initialCardId,
+    this.initialKind = EntryKind.expense,
+  });
 
   final Expense? expense;
+
+  /// What a new record starts as; the user can switch it.
+  final EntryKind initialKind;
 
   /// Card preselected for a new expense, e.g. when opened from a card.
   final String? initialCardId;
@@ -32,6 +41,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   late String? _cardId;
   late String? _categoryId;
   late DateTime _date;
+  late EntryKind _kind;
+
+  /// Null until picked: a new record then follows the card's currency.
+  String? _currency;
 
   bool get _isEditing => widget.expense != null;
 
@@ -57,9 +70,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _cardId = cardId != null && finance.cardById(cardId) != null
         ? cardId
         : null;
-    final categoryId =
-        expense?.categoryId ??
-        (finance.categories.isEmpty ? null : finance.categories.first.id);
+    _kind = expense?.kind ?? widget.initialKind;
+    _currency = expense == null ? null : finance.currencyOf(expense);
+    final categoryId = expense?.categoryId ?? _firstCategoryId(finance);
     _categoryId = categoryId != null && finance.categoryById(categoryId) != null
         ? categoryId
         : null;
@@ -72,6 +85,27 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _descriptionController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  String? _firstCategoryId(FinanceProvider finance) {
+    final categories = finance.categoriesOf(_kind);
+    return categories.isEmpty ? null : categories.first.id;
+  }
+
+  /// The currency the amount is typed in.
+  String _currencyFor(FinanceProvider finance) {
+    final cardId = _cardId;
+    return _currency ??
+        (cardId == null ? null : finance.cardById(cardId)?.currency) ??
+        AppConstants.defaultCurrency;
+  }
+
+  void _setKind(EntryKind kind) {
+    final finance = context.read<FinanceProvider>();
+    setState(() {
+      _kind = kind;
+      _categoryId = _firstCategoryId(finance);
+    });
   }
 
   static String _plainAmount(double amount) {
@@ -94,7 +128,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   Future<void> _createCategory() async {
-    final category = await showNewCategoryDialog(context);
+    final category = await showNewCategoryDialog(context, kind: _kind);
     if (category != null) {
       setState(() => _categoryId = category.id);
     }
@@ -119,6 +153,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         description: description,
         date: _date,
         notes: notes,
+        kind: _kind,
+        currency: _currencyFor(finance),
       );
     } else {
       finance.updateExpense(
@@ -129,6 +165,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           description: description,
           date: _date,
           notes: notes,
+          kind: _kind,
+          currency: _currencyFor(finance),
         ),
       );
     }
@@ -138,11 +176,18 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   @override
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceProvider>();
+    final isIncome = _kind == EntryKind.income;
+    final currency = _currencyFor(finance);
+    final cardCurrency = _cardId == null
+        ? null
+        : finance.cardById(_cardId!)?.currency;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _isEditing ? AppStrings.editExpense : AppStrings.addExpense,
+          _isEditing
+              ? (isIncome ? AppStrings.editIncome : AppStrings.editExpense)
+              : (isIncome ? AppStrings.addIncome : AppStrings.addExpense),
         ),
       ),
       body: SafeArea(
@@ -151,6 +196,22 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
+              SegmentedButton<EntryKind>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: EntryKind.expense,
+                    label: Text(AppStrings.kindExpense),
+                  ),
+                  ButtonSegment(
+                    value: EntryKind.income,
+                    label: Text(AppStrings.kindIncome),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (kinds) => _setKind(kinds.first),
+              ),
+              const SizedBox(height: AppSpacing.lg),
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _cardId,
@@ -177,12 +238,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 ),
                 decoration: InputDecoration(
                   labelText: AppStrings.amount,
-                  suffixText: _cardId == null
-                      ? null
-                      : Currency.symbolOf(
-                          finance.cardById(_cardId!)?.currency ??
-                              AppConstants.defaultCurrency,
-                        ),
+                  suffixText: Currency.symbolOf(currency),
                 ),
                 validator: (value) {
                   final text = value ?? '';
@@ -194,13 +250,33 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                       : null;
                 },
               ),
+              const SizedBox(height: AppSpacing.md),
+              SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  // A record being edited may be in a currency of its own.
+                  for (final code in {
+                    ...Currency.withAccountCodes(cardCurrency),
+                    currency,
+                  })
+                    ButtonSegment(
+                      value: code,
+                      label: Text(code),
+                    ),
+                ],
+                selected: {currency},
+                onSelectionChanged: (codes) =>
+                    setState(() => _currency = codes.first),
+              ),
               const SizedBox(height: AppSpacing.lg),
               DropdownButtonFormField<String>(
+                // A new list of categories needs a new field.
+                key: ValueKey(_kind),
                 isExpanded: true,
                 initialValue: _categoryId,
                 decoration: InputDecoration(labelText: AppStrings.category),
                 items: [
-                  for (final category in finance.categories)
+                  for (final category in finance.categoriesOf(_kind))
                     DropdownMenuItem(
                       value: category.id,
                       child: Row(
@@ -235,7 +311,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   labelText: AppStrings.description,
-                  hintText: AppStrings.descriptionHint,
+                  hintText: isIncome
+                      ? AppStrings.incomeDescriptionHint
+                      : AppStrings.descriptionHint,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

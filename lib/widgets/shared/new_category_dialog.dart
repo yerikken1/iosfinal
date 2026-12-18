@@ -6,20 +6,26 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/category_icons.dart';
+import '../../models/entry_kind.dart';
 import '../../models/expense_category.dart';
 import '../../providers/finance_provider.dart';
 import 'color_swatch_picker.dart';
 
 /// Lets the user create a category; returns it, or null if cancelled.
-Future<ExpenseCategory?> showNewCategoryDialog(BuildContext context) {
+Future<ExpenseCategory?> showNewCategoryDialog(
+  BuildContext context, {
+  EntryKind kind = EntryKind.expense,
+}) {
   return showDialog<ExpenseCategory>(
     context: context,
-    builder: (_) => const _NewCategoryDialog(),
+    builder: (_) => _NewCategoryDialog(kind: kind),
   );
 }
 
 class _NewCategoryDialog extends StatefulWidget {
-  const _NewCategoryDialog();
+  const _NewCategoryDialog({required this.kind});
+
+  final EntryKind kind;
 
   @override
   State<_NewCategoryDialog> createState() => _NewCategoryDialogState();
@@ -45,6 +51,7 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
       name: _nameController.text.trim(),
       colorValue: _colorValue,
       iconKey: _iconKey,
+      kind: widget.kind,
     );
     Navigator.pop(context, category);
   }

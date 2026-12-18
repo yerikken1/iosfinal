@@ -8,17 +8,17 @@ import '../../models/bank_card.dart';
 import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 
-/// Asks to delete [card] and what to do with its expenses.
+/// Asks to delete [card] and what to do with its expenses and income.
 ///
-/// When the card has expenses and another card exists, the user can move the
-/// expenses there instead of deleting them. Returns true if the card was
+/// When the card has records and another card exists, the user can move the
+/// records there instead of deleting them. Returns true if the card was
 /// deleted.
 ///
 /// Moving to a card of another currency asks for an exchange rate and
 /// converts the amounts with it.
 Future<bool> deleteCardWithConfirm(BuildContext context, BankCard card) async {
   final finance = context.read<FinanceProvider>();
-  final expenses = finance.expensesForCard(card.id);
+  final expenses = finance.entriesForCard(card.id);
   final others = finance.cards.where((c) => c.id != card.id).toList();
 
   final result = await showDialog<_DeleteChoice>(
@@ -78,9 +78,18 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
     return null;
   }
 
-  /// True when moving would put the amounts into another currency.
+  /// The records in the card's own currency; only these get converted.
+  List<Expense> get _convertible => [
+    for (final e in widget.expenses)
+      if ((e.currency ?? widget.card.currency) == widget.card.currency) e,
+  ];
+
+  /// True when moving would put some amounts into another currency.
   bool get _needsRate =>
-      _canMove && _move && _target?.currency != widget.card.currency;
+      _canMove &&
+      _move &&
+      _target?.currency != widget.card.currency &&
+      _convertible.isNotEmpty;
 
   double? get _rate => parseRate(_rateController.text);
 
@@ -99,7 +108,7 @@ class _DeleteCardDialogState extends State<_DeleteCardDialog> {
     final rate = _rate;
     final valid = _isRateUsable(finance);
     final converted = valid
-        ? sumMoney(widget.expenses.map((e) => convertAmount(e.amount, rate!)))
+        ? sumMoney(_convertible.map((e) => convertAmount(e.amount, rate!)))
         : null;
 
     return Padding(
