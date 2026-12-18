@@ -51,6 +51,14 @@ void main() {
       );
     });
 
+    test('a failed secure handshake means there is no usable internet', () {
+      // A Wi-Fi login page or a wrong device clock; http lets this through.
+      expect(
+        fetchWith((_) async => throw const HandshakeException('bad cert')),
+        failsWith(RatesError.noInternet),
+      );
+    });
+
     test('a ClientException (what a browser throws) means no internet', () {
       expect(
         fetchWith((_) async => throw http.ClientException('failed to fetch')),

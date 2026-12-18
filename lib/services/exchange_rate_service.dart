@@ -79,6 +79,10 @@ class ExchangeRateService {
     } on SocketException {
       // No network: Wi-Fi is off, airplane mode, DNS failure.
       throw const RatesException(RatesError.noInternet);
+    } on IOException {
+      // Also no usable network: a failed secure handshake (a Wi-Fi login
+      // page, a wrong device clock) reaches us unwrapped by package:http.
+      throw const RatesException(RatesError.noInternet);
     } on http.ClientException {
       // The same situation in a browser, where there are no sockets.
       throw const RatesException(RatesError.noInternet);
