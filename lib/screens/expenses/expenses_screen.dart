@@ -87,9 +87,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         _query.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isIncome ? AppStrings.tabIncomes : AppStrings.tabExpenses),
-      ),
+      appBar: AppBar(title: Text(AppStrings.tabOperations)),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
         onPressed: () => openExpenseForm(context, cardId: cardId, kind: _kind),
@@ -162,7 +160,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             if (visible.isNotEmpty)
               _TotalRow(
                 label: hasFilter ? AppStrings.filteredTotal : AppStrings.total,
-                total: formatTotals(finance.totalsByCurrency(visible)),
+                total: formatTotals(
+                  finance.totalsByCurrency(visible),
+                  income: isIncome,
+                ),
               ),
             Expanded(
               child: visible.isEmpty

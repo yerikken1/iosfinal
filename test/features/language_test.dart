@@ -54,14 +54,14 @@ void main() {
     expect(find.text('Настройки'), findsWidgets);
     expect(find.text('Еда'), findsOneWidget);
 
-    await openTab(tester, 'Расходы');
+    await openTab(tester, 'Операции');
     // Both saved expenses show their category in Russian.
     expect(find.text('Еда'), findsOneWidget);
     expect(find.text('Путешествия'), findsOneWidget);
     expect(find.textContaining('Тамақ'), findsNothing);
 
     await choose(tester, AppLanguage.en);
-    await openTab(tester, 'Expenses');
+    await openTab(tester, 'Transactions');
     expect(find.text('Food'), findsOneWidget);
     expect(find.text('Travel'), findsOneWidget);
   });
@@ -84,7 +84,7 @@ void main() {
   ) async {
     await pumpApp(tester, await storeWithExpenses());
     await choose(tester, AppLanguage.en);
-    await openTab(tester, 'Expenses');
+    await openTab(tester, 'Transactions');
 
     await tester.enterText(find.byType(TextField).first, 'trav');
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
@@ -96,7 +96,7 @@ void main() {
   testWidgets('Material dialogs follow the language', (tester) async {
     await pumpApp(tester, await storeWithExpenses());
     await choose(tester, AppLanguage.ru);
-    await openTab(tester, 'Расходы');
+    await openTab(tester, 'Операции');
     await tester.tap(find.text('Добавить расход'));
     await tester.pumpAndSettle();
     expect(find.byType(ExpenseFormScreen), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
         size: const Size(600, 1000),
       );
       await choose(tester, language);
-      await openTab(tester, AppStrings.tabExpenses);
+      await openTab(tester, AppStrings.tabOperations);
 
       // The range picker behind the date filter chip.
       await tester.ensureVisible(find.text(AppStrings.anyDate));

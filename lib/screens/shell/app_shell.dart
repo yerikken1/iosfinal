@@ -77,7 +77,7 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(
             icon: const ExpensesBadge(child: Icon(Icons.receipt_long_outlined)),
             selectedIcon: const ExpensesBadge(child: Icon(Icons.receipt_long)),
-            label: AppStrings.tabExpenses,
+            label: AppStrings.tabOperations,
           ),
           NavigationDestination(
             icon: const Icon(Icons.pie_chart_outline),

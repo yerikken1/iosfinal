@@ -24,7 +24,7 @@ void main() {
       currency: 'KZT',
     );
     await pumpApp(tester, store);
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
 
     await tester.tap(find.text(AppStrings.tabIncomes));
     await tester.pumpAndSettle();
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final shown = '+${formatMoney(200, currency: 'USD')}';
-    expect(find.text(shown), findsOneWidget);
+    expect(find.text(shown), findsNWidgets(2));
     await tester.tap(find.text(AppStrings.tabExpenses).first);
     await tester.pumpAndSettle();
     expect(find.text(shown), findsNothing);

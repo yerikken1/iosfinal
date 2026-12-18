@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/bank_card.dart';
+import '../../models/expense.dart';
 import '../../providers/finance_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../widgets/cards/balance_card_view.dart';
@@ -84,6 +85,7 @@ class CardsScreen extends StatelessWidget {
   }
 }
 
+/// This month's spending and income of all cards, side by side.
 class _MonthSummary extends StatelessWidget {
   const _MonthSummary();
 
@@ -91,32 +93,99 @@ class _MonthSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceProvider>();
     final now = DateTime.now();
-    final thisMonth = finance.expenses.where(
-      (e) => AnalyticsService.isSameMonth(e.date, now),
-    );
+    bool isThisMonth(Expense e) => AnalyticsService.isSameMonth(e.date, now);
     final scheme = Theme.of(context).colorScheme;
+    final color = scheme.onPrimaryContainer;
 
     return Card(
       color: scheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '${AppStrings.monthTotalAllCards} · ${formatMonthYear(now)}',
-              style: TextStyle(color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              formatTotals(finance.totalsByCurrency(thisMonth)),
-              style: AppTextStyles.bigAmount.copyWith(
-                color: scheme.onPrimaryContainer,
+            Text(formatMonthYear(now), style: TextStyle(color: color)),
+            const SizedBox(height: AppSpacing.md),
+            // Gives the line between the columns their height.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _MonthTotals(
+                      label: AppStrings.tabExpenses,
+                      totals: finance.totalsByCurrency(
+                        finance.expenses.where(isThisMonth),
+                      ),
+                      income: false,
+                      color: color,
+                    ),
+                  ),
+                  VerticalDivider(
+                    width: AppSpacing.xl,
+                    thickness: 1,
+                    color: color.withValues(alpha: 0.4),
+                  ),
+                  Expanded(
+                    child: _MonthTotals(
+                      label: AppStrings.tabIncomes,
+                      totals: finance.totalsByCurrency(
+                        finance.incomes.where(isThisMonth),
+                      ),
+                      income: true,
+                      color: color,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One side of the summary: a heading and a line for every currency.
+class _MonthTotals extends StatelessWidget {
+  const _MonthTotals({
+    required this.label,
+    required this.totals,
+    required this.income,
+    required this.color,
+  });
+
+  final String label;
+  final Map<String, double> totals;
+  final bool income;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = totals.isEmpty
+        ? [formatMoney(0)]
+        : [
+            for (final entry in totals.entries)
+              formatSigned(entry.value, income: income, currency: entry.key),
+          ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(color: color)),
+        const SizedBox(height: AppSpacing.xs),
+        for (final line in lines)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              line,
+              // Without this the row is measured as if the amount wrapped.
+              softWrap: false,
+              style: AppTextStyles.bigAmount.copyWith(color: color),
+            ),
+          ),
+      ],
     );
   }
 }

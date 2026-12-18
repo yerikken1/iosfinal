@@ -32,13 +32,32 @@ String formatMoney(
   return '$sign$grouped$fraction$_space${Currency.symbolOf(currency)}';
 }
 
+/// Formats a positive [amount] with its direction: `+500 ₸` for income,
+/// `-500 ₸` for spending; zero has no sign.
+String formatSigned(
+  double amount, {
+  required bool income,
+  String currency = AppConstants.defaultCurrency,
+}) {
+  if (!income) {
+    return formatMoney(-amount, currency: currency);
+  }
+  final sign = amount > 0 ? '+' : '';
+  return '$sign${formatMoney(amount, currency: currency)}';
+}
+
 /// Formats several per-currency totals as one line, e.g. `5 000 ₸ · 40 $`.
-String formatTotals(Map<String, double> totals) {
+/// With [income] given, each total is signed like [formatSigned].
+String formatTotals(Map<String, double> totals, {bool? income}) {
   if (totals.isEmpty) {
     return formatMoney(0);
   }
   return totals.entries
-      .map((entry) => formatMoney(entry.value, currency: entry.key))
+      .map(
+        (entry) => income == null
+            ? formatMoney(entry.value, currency: entry.key)
+            : formatSigned(entry.value, income: income, currency: entry.key),
+      )
       .join(' · ');
 }
 

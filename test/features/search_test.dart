@@ -120,7 +120,7 @@ void main() {
         notes: '',
       );
       await pumpApp(tester, store);
-      await openTab(tester, AppStrings.tabExpenses);
+      await openTab(tester, AppStrings.tabOperations);
     }
 
     testWidgets('filters the list only after the typing pause', (tester) async {
@@ -194,7 +194,7 @@ void main() {
     testWidgets('fits a small phone without overflow', (tester) async {
       final store = await createStore();
       await pumpApp(tester, store, size: const Size(320, 480));
-      await openTab(tester, AppStrings.tabExpenses);
+      await openTab(tester, AppStrings.tabOperations);
       await tester.enterText(find.byType(TextField), 'a long search text');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();

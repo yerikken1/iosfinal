@@ -34,7 +34,7 @@ void main() {
     expect(find.text('Kaspi Gold'), findsOneWidget);
     expect(find.text(AppStrings.noCards), findsNothing);
 
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text(AppStrings.addExpense));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -57,7 +57,7 @@ void main() {
 
     await pumpApp(tester, await reopenStore());
     expect(find.text('Kaspi Gold'), findsOneWidget);
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     expect(find.text('Түскі ас'), findsOneWidget);
   });
 
@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.text(AppStrings.save));
     await tester.pumpAndSettle();
 
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text(AppStrings.addExpense));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -93,7 +93,7 @@ void main() {
   ) async {
     await pumpApp(tester, await createStore());
 
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text(AppStrings.addExpense));
     await tester.pumpAndSettle();
 
@@ -215,8 +215,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tenge'), findsNothing);
-    await openTab(tester, AppStrings.tabExpenses);
-    expect(find.text(formatMoney(2, currency: 'USD')), findsWidgets);
+    await openTab(tester, AppStrings.tabOperations);
+    expect(find.text(formatMoney(-2, currency: 'USD')), findsWidgets);
   });
 
   testWidgets('cancelling the move leaves the card and its expenses', (
@@ -229,8 +229,8 @@ void main() {
 
     expect(find.text('Tenge'), findsOneWidget);
     expect(find.text('Dollar'), findsOneWidget);
-    await openTab(tester, AppStrings.tabExpenses);
-    expect(find.text(formatMoney(1000)), findsWidgets);
+    await openTab(tester, AppStrings.tabOperations);
+    expect(find.text(formatMoney(-1000)), findsWidgets);
   });
 
   Future<DateTime> openExpenseEditor(
@@ -257,7 +257,7 @@ void main() {
     );
 
     await pumpApp(tester, await reopenStore());
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text('Lunch'));
     await tester.pumpAndSettle();
     return date;
@@ -312,11 +312,11 @@ void main() {
     });
 
     await pumpApp(tester, store);
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
 
     expect(find.text('Mystery'), findsOneWidget);
     expect(find.textContaining(AppStrings.uncategorized), findsOneWidget);
-    expect(find.text(formatMoney(777)), findsNWidgets(2));
+    expect(find.text(formatMoney(-777)), findsNWidgets(2));
   });
 
   testWidgets('the amount field shows the symbol of the chosen card', (
@@ -338,7 +338,7 @@ void main() {
     );
 
     await pumpApp(tester, await reopenStore());
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text(AppStrings.addExpense));
     await tester.pumpAndSettle();
 
@@ -377,7 +377,7 @@ void main() {
     });
 
     await pumpApp(tester, store);
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
     await tester.tap(find.text('Mystery'));
     await tester.pumpAndSettle();
 
@@ -401,9 +401,9 @@ void main() {
     });
 
     await pumpApp(tester, store);
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
 
-    expect(find.text(formatMoney(777, currency: '?')), findsOneWidget);
-    expect(find.text(formatMoney(777)), findsNothing);
+    expect(find.text(formatMoney(-777, currency: '?')), findsOneWidget);
+    expect(find.text(formatMoney(-777)), findsNothing);
   });
 }

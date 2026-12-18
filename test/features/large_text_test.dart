@@ -25,7 +25,7 @@ void main() {
         );
         await pumpApp(tester, store, size: const Size(320, 640));
 
-        await openTab(tester, AppStrings.tabExpenses);
+        await openTab(tester, AppStrings.tabOperations);
         expect(tester.takeException(), isNull, reason: 'list');
 
         await tester.tap(find.text(AppStrings.tabIncomes));

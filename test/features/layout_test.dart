@@ -23,7 +23,7 @@ void main() {
 
       for (final tab in [
         AppStrings.tabCards,
-        AppStrings.tabExpenses,
+        AppStrings.tabOperations,
         AppStrings.tabStatistics,
         AppStrings.tabSettings,
       ]) {
@@ -91,7 +91,7 @@ void main() {
       iconKey: 'restaurant',
     );
     await pumpApp(tester, store, size: const Size(320, 568));
-    await openTab(tester, AppStrings.tabExpenses);
+    await openTab(tester, AppStrings.tabOperations);
 
     await tester.tap(find.text(AppStrings.addExpense).last);
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
 
     for (final tab in [
       AppStrings.tabCards,
-      AppStrings.tabExpenses,
+      AppStrings.tabOperations,
       AppStrings.tabStatistics,
     ]) {
       await openTab(tester, tab);

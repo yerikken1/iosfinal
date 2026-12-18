@@ -92,8 +92,11 @@ class ExpenseTile extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '${expense.kind == EntryKind.income ? '+' : ''}'
-                    '${formatMoney(expense.amount, currency: _currency)}',
+                    formatSigned(
+                      expense.amount,
+                      income: expense.kind == EntryKind.income,
+                      currency: _currency,
+                    ),
                     style: AppTextStyles.amount,
                   ),
                 ),

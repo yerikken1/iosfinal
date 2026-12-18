@@ -26,6 +26,8 @@ abstract final class AppStrings {
 
   static String get tabCards => _pick('Карталар', 'Карты', 'Cards');
   static String get tabExpenses => _pick('Шығыстар', 'Расходы', 'Expenses');
+  static String get tabOperations =>
+      _pick('Операциялар', 'Операции', 'Transactions');
   static String get tabIncomes => _pick('Кірістер', 'Доходы', 'Income');
   static String get kindExpense => _pick('Шығыс', 'Расход', 'Expense');
   static String get kindIncome => _pick('Кіріс', 'Доход', 'Income');
@@ -125,11 +127,6 @@ abstract final class AppStrings {
   );
   static String get allTime =>
       _pick('Барлық уақыт', 'За всё время', 'All time');
-  static String get monthTotalAllCards => _pick(
-    'Осы айдағы барлық шығыс',
-    'Все расходы за месяц',
-    'All spending this month',
-  );
   static String get privacyNote => _pick(
     'Pocket қолмен есеп жүргізуге арналған. Карта нөмірін, CVV, PIN немесе банк құпиясөзін енгізбеңіз: олар сақталмайды.',
     'Pocket предназначен для ручного учёта. Не вводите номер карты, CVV, PIN или пароль от банка: они не сохраняются.',

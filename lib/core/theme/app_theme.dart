@@ -77,8 +77,9 @@ abstract final class AppTheme {
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            // Small enough for five tabs on a 320 px phone in any language.
-            fontSize: 11,
+            // Small enough for «Операциялар» to stay on one line among five.
+            fontSize: 10.5,
+            letterSpacing: 0,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
