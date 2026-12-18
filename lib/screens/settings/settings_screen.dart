@@ -92,22 +92,27 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             for (final kind in EntryKind.values) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              // The button moves to its own line when both do not fit.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
                       kind == EntryKind.income
                           ? AppStrings.incomeCategoriesTitle
                           : AppStrings.categoriesTitle,
                       style: AppTextStyles.sectionTitle,
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => showNewCategoryDialog(context, kind: kind),
-                    icon: const Icon(Icons.add),
-                    label: Text(AppStrings.newCategory),
-                  ),
-                ],
+                    TextButton.icon(
+                      onPressed: () =>
+                          showNewCategoryDialog(context, kind: kind),
+                      icon: const Icon(Icons.add),
+                      label: Text(AppStrings.newCategory),
+                    ),
+                  ],
+                ),
               ),
               Card(
                 child: Column(
