@@ -27,6 +27,12 @@ class MonthlyBarChart extends StatelessWidget {
       (max, t) => t.total > max ? t.total : max,
     );
 
+    // A black card would draw invisible bars on the dark background.
+    final barColor =
+        scheme.brightness == Brightness.dark && color.computeLuminance() < 0.03
+        ? scheme.onSurfaceVariant
+        : color;
+
     return SizedBox(
       height: AppConstants.barChartHeight,
       child: BarChart(
@@ -73,7 +79,7 @@ class MonthlyBarChart extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: totals[i].total,
-                    color: color,
+                    color: barColor,
                     width: 18,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(6),

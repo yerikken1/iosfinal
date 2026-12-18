@@ -24,7 +24,10 @@ class FinanceProvider extends ChangeNotifier {
     _expenses = List.of(_store.loadExpenses())..sort(_newestFirst);
 
     final saved = _store.loadCategories();
-    _categories = List.of(saved ?? DefaultCategories.create());
+    _categories = List.of(
+      saved?.map(DefaultCategories.withCurrentColor) ??
+          DefaultCategories.create(),
+    );
     if (saved == null) {
       unawaited(_store.saveCategories(_categories));
     }

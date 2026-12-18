@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/bank_card.dart';
 
@@ -34,6 +35,12 @@ class BankCardView extends StatelessWidget {
     return SizedBox(
       height: AppConstants.bankCardHeight,
       child: Card(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(AppConstants.cardRadius),
+          ),
+          side: BorderSide(color: AppColors.cardEdge),
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -42,49 +49,66 @@ class BankCardView extends StatelessWidget {
               colors: [card.color, _darken(card.color)],
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            card.cardName,
-                            style: AppTextStyles.onCardTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (card.bankName.isNotEmpty)
-                            Text(
-                              card.bankName,
-                              style: AppTextStyles.onCardCaption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
-                      ),
-                    ),
-                    Text(card.currency, style: AppTextStyles.onCardCaption),
-                    ?trailing,
-                  ],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const Positioned(
+                right: -36,
+                top: -64,
+                child: CircleAvatar(
+                  radius: 90,
+                  backgroundColor: AppColors.cardGlow,
                 ),
-                const Spacer(),
-                Text(caption, style: AppTextStyles.onCardCaption),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(amount, style: AppTextStyles.onCardAmount),
-                ),
-              ],
-            ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: _details(),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _details() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.cardName,
+                    style: AppTextStyles.onCardTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (card.bankName.isNotEmpty)
+                    Text(
+                      card.bankName,
+                      style: AppTextStyles.onCardCaption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+            Text(card.currency, style: AppTextStyles.onCardCaption),
+            ?trailing,
+          ],
+        ),
+        const Spacer(),
+        Text(caption, style: AppTextStyles.onCardCaption),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(amount, style: AppTextStyles.onCardAmount),
+        ),
+      ],
     );
   }
 }

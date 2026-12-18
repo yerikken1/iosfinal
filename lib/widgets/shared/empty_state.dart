@@ -48,12 +48,16 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppConstants.emptyStateIconSize,
-            color: scheme.onSurfaceVariant,
+          CircleAvatar(
+            radius: AppConstants.emptyStateIconSize * 0.75,
+            backgroundColor: scheme.secondaryContainer,
+            child: Icon(
+              icon,
+              size: AppConstants.emptyStateIconSize * 0.7,
+              color: scheme.primary,
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             title,
             style: Theme.of(context).textTheme.titleMedium,

@@ -17,8 +17,10 @@ abstract final class AppConstants {
   /// Content never grows wider than this on large screens.
   static const double maxContentWidth = 960;
 
-  static const double cardRadius = 16;
-  static const double cardElevation = 1;
+  static const double cardRadius = 20;
+
+  /// Corner radius of text fields and buttons.
+  static const double controlRadius = 14;
 
   static const double tileIconSize = 44;
 

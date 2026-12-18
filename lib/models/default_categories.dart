@@ -10,6 +10,23 @@ abstract final class DefaultCategories {
   static const String entertainment = 'category-entertainment';
   static const String travel = 'category-travel';
 
+  /// Gives a saved built-in category the current palette color, so data from
+  /// an older version matches the rest of the app. Others are left as they are.
+  static ExpenseCategory withCurrentColor(ExpenseCategory saved) {
+    for (final category in create()) {
+      if (category.id == saved.id) {
+        return ExpenseCategory(
+          id: saved.id,
+          name: saved.name,
+          colorValue: category.colorValue,
+          iconKey: saved.iconKey,
+          createdAt: saved.createdAt,
+        );
+      }
+    }
+    return saved;
+  }
+
   static List<ExpenseCategory> create() {
     final now = DateTime.now();
     return [
