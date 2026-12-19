@@ -41,8 +41,12 @@ class BankCardView extends StatelessWidget {
     // The card grows with the system font size, so large text still fits.
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
 
-    return SizedBox(
-      height: AppConstants.bankCardHeight * math.max(1, textScale),
+    // A minimum, not a fixed height: fonts differ between devices, and the
+    // card must grow with its lines instead of overflowing.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: AppConstants.bankCardHeight * math.max(1, textScale),
+      ),
       child: Card(
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(
@@ -59,7 +63,8 @@ class BankCardView extends StatelessWidget {
             ),
           ),
           child: Stack(
-            fit: StackFit.expand,
+            // The minimum height reaches the content through the stack.
+            fit: StackFit.passthrough,
             children: [
               const Positioned(
                 right: -36,
@@ -80,53 +85,66 @@ class BankCardView extends StatelessWidget {
     );
   }
 
+  /// The name at the top and the figures at the bottom.
   Widget _details() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.cardName,
-                    style: AppTextStyles.onCardTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (card.bankName.isNotEmpty)
+        // As tall as the menu button even without one, so the list and the
+        // detail screen draw the card at the same height.
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      card.bankName,
-                      style: AppTextStyles.onCardCaption,
+                      card.cardName,
+                      style: AppTextStyles.onCardTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                ],
+                    if (card.bankName.isNotEmpty)
+                      Text(
+                        card.bankName,
+                        style: AppTextStyles.onCardCaption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
               ),
+              Text(card.currency, style: AppTextStyles.onCardCaption),
+              ?trailing,
+            ],
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(caption, style: AppTextStyles.onCardCaption),
             ),
-            Text(card.currency, style: AppTextStyles.onCardCaption),
-            ?trailing,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(amount, style: AppTextStyles.onCardAmount),
+            ),
+            if (detail != null)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(detail!, style: AppTextStyles.onCardCaption),
+              ),
           ],
         ),
-        const Spacer(),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(caption, style: AppTextStyles.onCardCaption),
-        ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(amount, style: AppTextStyles.onCardAmount),
-        ),
-        if (detail != null)
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(detail!, style: AppTextStyles.onCardCaption),
-          ),
       ],
     );
   }
